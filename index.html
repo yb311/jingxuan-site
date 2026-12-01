@@ -1,292 +1,89 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Jingxuan Zhou</title>
-  <meta name="description" content="Jingxuan Zhou: student developer. Builder of daily-brief.app and a chat-to-PDF tool used by 36,000+ people.">
-  <meta property="og:title" content="Jingxuan Zhou">
-  <meta property="og:description" content="Student developer. I build small tools for real problems.">
-  <meta name="theme-color" content="#0b0d10">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230b0d10'/><path d='M6 22 L13 22 L13 10 L26 10' stroke='%2339ff9c' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/><circle cx='26' cy='10' r='3' fill='%2339ff9c'/></svg>">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Jingxuan Zhou · Detour City</title>
+  <meta name="description" content="Jingxuan Zhou: student developer. Explore my work as a 3D city: a car plans routes with A* and detours around closed roads.">
+  <meta property="og:title" content="Jingxuan Zhou · Detour City">
+  <meta property="og:description" content="My portfolio is a city. Click a building, watch A* find the way.">
+  <meta name="theme-color" content="#05070a">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2305070a'/><path d='M6 22 L13 22 L13 10 L26 10' stroke='%2339ff9c' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/><circle cx='26' cy='10' r='3' fill='%2339ff9c'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="app.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
 </head>
 <body>
-<div class="progress" id="progress"></div>
-<div class="glow" id="glow" aria-hidden="true"></div>
+  <noscript><meta http-equiv="refresh" content="0; url=classic.html"></noscript>
 
-<header class="nav">
-  <div class="wrap nav-inner">
-    <a href="#top" class="logo"><span class="logo-mark"></span>jingxuan<span class="dim">.zhou</span></a>
-    <nav class="nav-links">
-      <a href="#projects">Projects</a>
-      <a href="#demo">Live demo</a>
-      <a href="#journey">Journey</a>
-      <a href="#contact">Contact</a>
-    </nav>
-    <div class="nav-tools">
-      <button class="kbd-btn" id="openPalette" aria-label="Open command menu"><kbd>⌘</kbd><kbd>K</kbd></button>
-      <button class="icon-btn" id="themeBtn" aria-label="Toggle light and dark theme">◐</button>
+  <div id="stage" aria-hidden="true"></div>
+
+  <!-- ===== intro ===== -->
+  <section class="intro" id="intro">
+    <div class="intro-inner">
+      <pre class="boot mono" id="boot"></pre>
+      <div class="intro-title" id="introTitle">
+        <p class="mono kicker">a portfolio you drive through</p>
+        <h1>Jingxuan Zhou</h1>
+        <p class="tag">I build tools for real problems.</p>
+        <div class="intro-actions">
+          <button class="btn primary big" id="startBtn">Start the drive <span>→</span></button>
+          <a class="btn ghost" href="classic.html">Plain page instead</a>
+        </div>
+        <p class="mono hint">best with sound off, curiosity on · keys <kbd>1</kbd>–<kbd>9</kbd> jump · <kbd>T</kbd> tour</p>
+      </div>
     </div>
+  </section>
+
+  <!-- ===== HUD ===== -->
+  <header class="hud-top">
+    <a class="brand" href="#" id="brandBtn"><span class="dot"></span><b>jingxuan</b><span class="dim">.zhou</span></a>
+    <div class="hud-actions">
+      <button class="chip" id="tourBtn" title="Drive to every stop in order (T)">▶ Auto tour</button>
+      <a class="chip" href="classic.html">Plain page</a>
+    </div>
+  </header>
+
+  <nav class="dock" id="dock" aria-label="Destinations"></nav>
+
+  <div class="telemetry mono" id="telemetry" aria-hidden="true">
+    <div><span>algo</span><b>A* · manhattan</b></div>
+    <div><span>explored</span><b id="tExplored">0</b></div>
+    <div><span>route</span><b id="tRoute">0</b></div>
+    <div><span>detours</span><b id="tDetours">0</b></div>
+    <div><span>plan time</span><b id="tTime">0 ms</b></div>
+    <div><span>fps</span><b id="tFps">60</b></div>
   </div>
-</header>
 
-<main id="top">
+  <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
+  <p class="hint-bottom mono" id="hintBottom">drag to look around · scroll to zoom · click a glowing tower</p>
 
-  <!-- ============ HERO ============ -->
-  <section class="hero">
-    <canvas id="city" aria-label="Animated map: a dot finds its way across a street grid, detouring around closed roads. Click to close or open a road."></canvas>
-    <div class="hero-fade"></div>
-    <div class="wrap hero-content">
-      <p class="eyebrow mono"><span class="pulse"></span> Class of 2027 · Johns Creek, GA · Future CS major</p>
-      <h1>
-        I build tools<br>
-        for <span class="type" id="typeTarget">real problems</span><span class="caret"></span>
-      </h1>
-      <p class="lede">
-        Hi, I'm <b>Jingxuan</b>. The first program that mattered, I wrote for my mom.
-        About <b>36,000</b> people have used it since. These days I run
-        <a href="https://daily-brief.app" target="_blank" rel="noopener" class="link">daily-brief.app</a>,
-        a bilingual news site I built on my own.
-      </p>
-      <div class="cta">
-        <a class="btn primary magnetic" href="#projects">See the work <span>→</span></a>
-        <a class="btn magnetic" href="https://github.com/yb311" target="_blank" rel="noopener">GitHub ↗</a>
-      </div>
-      <p class="hint mono">↳ The background is a live BFS pathfinder. <b>Click the grid</b> to close a road and watch it detour.</p>
+  <!-- ===== panel ===== -->
+  <aside class="panel" id="panel" aria-hidden="true">
+    <button class="panel-close" id="panelClose" aria-label="Close">✕</button>
+    <div class="panel-scroll" id="panelScroll">
+      <p class="mono panel-kicker" id="pKicker"></p>
+      <h2 id="pTitle"></h2>
+      <div class="panel-body" id="pBody"></div>
+      <div class="panel-demo" id="pDemo"></div>
+      <div class="panel-photo" id="pPhoto"></div>
     </div>
-  </section>
+    <footer class="panel-foot">
+      <button class="btn ghost small" id="prevBtn">← Prev</button>
+      <span class="mono step" id="pStep"></span>
+      <button class="btn primary small" id="nextBtn">Next stop →<i class="countdown" id="countdown"></i></button>
+    </footer>
+  </aside>
 
-  <!-- ============ STATS ============ -->
-  <section class="stats wrap reveal" aria-label="Highlights">
-    <div class="stat"><strong data-count="36000" data-suffix="+">0</strong><span>people used my chat-to-PDF tool</span></div>
-    <div class="stat"><strong data-count="100000" data-suffix="+">0</strong><span>PDF pages generated</span></div>
-    <div class="stat"><strong data-count="1000" data-suffix="+">0</strong><span>daily views on daily-brief.app</span></div>
-    <div class="stat"><strong class="gold">GOLD</strong><span>USACO division, 10th grade</span></div>
-  </section>
-
-  <!-- ============ TERMINAL ============ -->
-  <section class="wrap section reveal">
-    <div class="terminal" id="terminal">
-      <div class="term-bar"><i></i><i></i><i></i><span class="mono">~/jingxuan — zsh</span></div>
-      <pre class="term-body mono" id="termBody" aria-live="polite"></pre>
-    </div>
-  </section>
-
-  <!-- ============ PROJECTS ============ -->
-  <section id="projects" class="section wrap">
-    <div class="section-head reveal">
-      <p class="kicker mono">01 / projects</p>
-      <h2>Things I've shipped</h2>
-    </div>
-
-    <!-- daily-brief -->
-    <article class="project reveal">
-      <div class="project-text">
-        <p class="tag mono">Founder &amp; sole developer · Gr. 11–12</p>
-        <h3><a href="https://daily-brief.app" target="_blank" rel="noopener">daily-brief.app ↗</a></h3>
-        <p>
-          Following a story meant digging through old articles and re-reading the same coverage
-          on different sites. Reading in English, I also wanted to flip to Chinese when a phrase
-          stopped me. So I built a site that does both.
-        </p>
-        <ul class="points">
-          <li>Merges reports from CNN, BBC and other outlets; keeps only stories <b>covered by 2+ outlets</b> to cut repetition and bias.</li>
-          <li>One-tap <b>English ⇄ 中文</b>, with text-to-speech in both languages.</li>
-          <li>Auto-updating “past 3 hours” briefings, added from reader feedback.</li>
-          <li>Cut server cost <b>$200 → $120/month</b> by comparing API providers and reworking the pipeline.</li>
-        </ul>
-        <div class="chips mono"><span>50+ subscribers</span><span>1,000+ daily views</span><span>bilingual TTS</span></div>
-      </div>
-
-      <!-- interactive mini demo -->
-      <div class="db-demo tilt" id="dbDemo">
-        <div class="db-top">
-          <span class="mono db-logo">daily-brief</span>
-          <div class="lang-switch" role="group" aria-label="Language">
-            <button class="on" data-lang="en">EN</button>
-            <button data-lang="zh">中文</button>
-          </div>
-        </div>
-        <p class="db-note mono">demo headlines · try the toggle &amp; ▶</p>
-        <ul class="db-list" id="dbList"></ul>
-      </div>
-    </article>
-
-    <!-- chat to pdf -->
-    <article class="project flip reveal">
-      <div class="project-text">
-        <p class="tag mono">Co-founder &amp; algorithm developer · Gr. 10</p>
-        <h3>Chat-to-PDF <span class="dim">(WeChat Mini Program)</span></h3>
-        <p>
-          My mom had printed long chat histories for a meeting with a lawyer. Each one ran down
-          the page as a skinny strip, with tiny dates and white space everywhere. I wrote a
-          program that cuts the screenshot into sections and lays them out in columns, so the
-          text can be much bigger.
-        </p>
-        <ul class="points">
-          <li>Detects chat-bubble edges to decide where to cut.</li>
-          <li>Sections <b>overlap slightly</b>, so a line cut at the bottom of one column is still whole at the top of the next.</li>
-          <li>Released publicly so anyone could print their chats.</li>
-        </ul>
-        <div class="chips mono"><span>36,000+ users</span><span>100,000+ pages</span></div>
-        <a class="btn small magnetic" href="#demo">Try the algorithm below ↓</a>
-      </div>
-      <figure class="shot tilt">
-        <img class="photo" src="images/chat-to-pdf.jpg" alt="Photo: a printed chat page laid out in columns">
-      </figure>
-    </article>
-
-    <div class="grid3">
-      <article class="card spot reveal">
-        <img class="photo" src="images/ios-app.jpg" alt="Photo: iOS companion app screens">
-        <p class="tag mono">Initiator &amp; product designer</p>
-        <h3>iOS companion app</h3>
-        <p>Extends the chat-to-PDF features to iPhone, built with a teacher. Submitted for App Store review.</p>
-      </article>
-      <article class="card spot reveal">
-        <img class="photo" src="images/tools.jpg" alt="Photo: small tools and games">
-        <p class="tag mono">Side quests</p>
-        <h3>Small tools &amp; games</h3>
-        <p>A batch screenshot tool, an offline unit converter, and little games my classmates play between classes.</p>
-      </article>
-      <article class="card spot reveal">
-        <img class="photo" src="images/campus-app.jpg" alt="Photo: sketches of a campus reminder app">
-        <p class="tag mono">In progress</p>
-        <h3>Campus reminder app</h3>
-        <p>A free app that reads out the deadline, event or meeting a busy college student missed in their inbox.</p>
-      </article>
-    </div>
-  </section>
-
-  <!-- ============ LIVE DEMO ============ -->
-  <section id="demo" class="section demo-section">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <p class="kicker mono">02 / live demo</p>
-        <h2>The chat-to-PDF algorithm, running in your browser</h2>
-        <p class="sub">Left: one long chat screenshot. Right: a printable page. Add columns and watch the text get bigger. Turn on overlap and the cut lines stop slicing through messages.</p>
-      </div>
-
-      <div class="demo reveal">
-        <div class="demo-controls">
-          <label class="mono">columns <output id="colOut">3</output>
-            <input type="range" id="cols" min="1" max="5" value="3">
-          </label>
-          <label class="switch mono"><input type="checkbox" id="snap" checked><span></span> snap cuts to bubble gaps</label>
-          <label class="switch mono"><input type="checkbox" id="overlap" checked><span></span> overlap sections</label>
-          <div class="readout mono">text size <b id="zoomOut">2.1×</b> vs. a plain print</div>
-        </div>
-        <div class="demo-stage">
-          <div class="strip-wrap">
-            <p class="mono cap">screenshot.png</p>
-            <canvas id="strip"></canvas>
-          </div>
-          <div class="arrow mono">→</div>
-          <div class="page-wrap">
-            <p class="mono cap">page-1.pdf</p>
-            <canvas id="page"></canvas>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ JOURNEY ============ -->
-  <section id="journey" class="section wrap">
-    <div class="section-head reveal">
-      <p class="kicker mono">03 / journey</p>
-      <h2>Road closed. Please detour.</h2>
-      <p class="sub">Not everything I do is on a screen.</p>
-    </div>
-
-    <div class="road">
-      <svg class="road-line" id="roadSvg" viewBox="0 0 100 1000" preserveAspectRatio="none" aria-hidden="true">
-        <path id="roadPath" d="M50 0 C 10 120, 90 220, 50 330 S 10 540, 50 660 S 90 880, 50 1000" />
-      </svg>
-
-      <div class="stop reveal">
-        <p class="when mono">age 10 · gr. 9 &amp; 11</p>
-        <h3>VEX IQ robotics</h3>
-        <p>Built robots to solve everyday problems, and learned that taking pieces <i>out</i> can make one stand steadier. Team awards: China Excellence; Asia-Pacific Excellence &amp; Teamwork 3rd.</p>
-        <img class="photo" src="images/robotics.jpg" alt="Photo: VEX IQ robot">
-      </div>
-      <div class="stop right reveal">
-        <p class="when mono">gr. 9–10</p>
-        <h3>USACO → Gold</h3>
-        <p>Two years of competitive programming. When I got stuck, I stopped piling on code and looked for a different way through.</p>
-      </div>
-      <div class="stop reveal">
-        <p class="when mono">gr. 9–10</p>
-        <h3>Volunteer teaching assistant</h3>
-        <p>Helped teach Chinese in Maryland's STARTALK program and at two Atlanta community schools. Earned the President's Volunteer Service Award (Gold).</p>
-        <img class="photo" src="images/teaching.jpg" alt="Photo: helping in a Chinese class">
-      </div>
-      <div class="stop right reveal">
-        <p class="when mono">gr. 10</p>
-        <h3>Children's Entrepreneur Market</h3>
-        <p>Assistant organizer for financial-literacy classes and a youth market at City Hall.</p>
-      </div>
-      <div class="stop reveal">
-        <p class="when mono">gr. 9–12</p>
-        <h3>Video editor &amp; creator</h3>
-        <p>Edited videos for two family-run channels on world history, U.S. life and tech reviews. Making media is how I found computer science.</p>
-        <img class="photo" src="images/video.jpg" alt="Photo: video editing setup">
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ HONORS ============ -->
-  <section class="section wrap">
-    <div class="section-head reveal">
-      <p class="kicker mono">04 / honors &amp; academics</p>
-      <h2>On paper</h2>
-    </div>
-    <div class="paper reveal">
-      <ul class="honors">
-        <li><span>USACO Gold Division</span><em class="mono">National · gr. 10</em></li>
-        <li><span>President's Volunteer Service Award, Gold</span><em class="mono">National · gr. 10</em></li>
-        <li><span>AP Scholar Award</span><em class="mono">National · gr. 11</em></li>
-        <li><span>U.S. Senator's Citation of Recognition</span><em class="mono">State · gr. 9</em></li>
-      </ul>
-      <div class="aps">
-        <div class="ap"><b>5</b><span>AP CS Principles</span></div>
-        <div class="ap"><b>5</b><span>AP Precalculus</span></div>
-        <div class="ap"><b>5</b><span>AP Chinese</span></div>
-        <div class="ap soon"><b>…</b><span>AP Calc BC · AP CS A (2027)</span></div>
-      </div>
-      <p class="school mono">Northview High School · Duluth, GA · weighted GPA 96.87/100 · Mandarin (native) &amp; English</p>
-    </div>
-  </section>
-
-  <!-- ============ CONTACT ============ -->
-  <section id="contact" class="section wrap contact reveal">
-    <h2>Let's build something.</h2>
-    <p>In college I want to learn how people in other fields work, and build tools for the problems they run into.</p>
-    <div class="cta center">
-      <a class="btn primary magnetic" href="mailto:yb20090311@outlook.com">Email me</a>
-      <a class="btn magnetic" href="https://github.com/yb311" target="_blank" rel="noopener">GitHub ↗</a>
-      <a class="btn magnetic" href="https://daily-brief.app" target="_blank" rel="noopener">daily-brief.app ↗</a>
-    </div>
-  </section>
-</main>
-
-<footer class="wrap footer mono">
-  <span>© <span id="year">2026</span> Jingxuan Zhou</span>
-  <span>hand-written HTML/CSS/JS · no frameworks · press <kbd>⌘K</kbd></span>
-</footer>
-
-<!-- command palette -->
-<div class="palette" id="palette" hidden>
-  <div class="palette-box" role="dialog" aria-label="Command menu">
-    <input id="paletteInput" class="mono" placeholder="Type a command… (try “theme”, “demo”, “github”)" autocomplete="off">
-    <ul id="paletteList"></ul>
-  </div>
-</div>
-
-<script src="main.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

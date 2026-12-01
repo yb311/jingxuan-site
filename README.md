@@ -1,6 +1,13 @@
 # jingxuan-site
 
-Personal site. Plain HTML/CSS/JS, no build step.
+Personal site, built as a drivable 3D city: **Detour City** (`index.html`). Each project is a glowing tower. Click one and the car plans a route with A* over the street graph. Roads close at random on the way and the car re-plans. three.js (from a CDN) with bloom post-processing. No build step.
+
+- `content.js` holds all the text for each stop. Edit there.
+- `demos.js` holds the widgets inside the panels: terminal, chat-to-PDF algorithm, bilingual TTS, A* playground.
+- `app.js` is the city: generation, A*, car, roadblocks, camera and UI.
+- `classic.html` is the plain scrolling version, linked from the city for anyone who just wants to read.
+
+### Classic page features
 
 - **Hero**: a live BFS pathfinder on a street grid. Roads close at random and the route detours. Click to close or reopen a road.
 - **Live demo**: the column-layout algorithm behind the chat-to-PDF tool (cutting at bubble gaps, overlapping sections).
@@ -13,7 +20,7 @@ Put the photos in `images/` using these exact filenames. Until a photo is there,
 
 | File | Where it shows |
 |---|---|
-| `images/chat-to-pdf.jpg` | Chat-to-PDF project (a printed page in columns) |
+| `images/chat-to-pdf.jpg` | Chat-to-PDF stop + classic page |
 | `images/ios-app.jpg` | iOS companion app card |
 | `images/tools.jpg` | Small tools & games card |
 | `images/campus-app.jpg` | Campus reminder app card |
