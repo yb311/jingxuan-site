@@ -3,87 +3,53 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Jingxuan Zhou · Detour City</title>
-  <meta name="description" content="Jingxuan Zhou: student developer. Explore my work as a 3D city: a car plans routes with A* and detours around closed roads.">
-  <meta property="og:title" content="Jingxuan Zhou · Detour City">
-  <meta property="og:description" content="My portfolio is a city. Click a building, watch A* find the way.">
-  <meta name="theme-color" content="#05070a">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2305070a'/><path d='M6 22 L13 22 L13 10 L26 10' stroke='%2339ff9c' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/><circle cx='26' cy='10' r='3' fill='%2339ff9c'/></svg>">
+  <title>Jingxuan Zhou</title>
+  <meta name="description" content="Eight apps and websites built by Jingxuan Zhou, a high school senior in Georgia. Each one is something you can play with.">
+  <meta property="og:title" content="Jingxuan Zhou">
+  <meta property="og:description" content="Eight things I built, drawn out of letters you can play with.">
+  <meta name="theme-color" content="#0d0d12">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230d0d12'/><text x='16' y='23' font-family='Arial Black,sans-serif' font-weight='900' font-size='20' text-anchor='middle' fill='%23ffc82e'>J</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="app.css">
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-    }
-  }
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <noscript><meta http-equiv="refresh" content="0; url=classic.html"></noscript>
+  <a class="skip" href="#all">Skip to the project list</a>
+  <canvas id="cloud" aria-hidden="true"></canvas>
 
-  <div id="stage" aria-hidden="true"></div>
-
-  <!-- ===== intro ===== -->
-  <section class="intro" id="intro">
-    <div class="intro-inner">
-      <pre class="boot mono" id="boot"></pre>
-      <div class="intro-title" id="introTitle">
-        <p class="mono kicker">a portfolio you drive through</p>
-        <h1>Jingxuan Zhou</h1>
-        <p class="tag">I build tools for real problems.</p>
-        <div class="intro-actions">
-          <button class="btn primary big" id="startBtn">Start the drive <span>→</span></button>
-          <a class="btn ghost" href="classic.html">Plain page instead</a>
-        </div>
-        <p class="mono hint">best with sound off, curiosity on · keys <kbd>1</kbd>–<kbd>9</kbd> jump · <kbd>T</kbd> tour</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== HUD ===== -->
-  <header class="hud-top">
-    <a class="brand" href="#" id="brandBtn"><span class="dot"></span><b>jingxuan</b><span class="dim">.zhou</span></a>
-    <div class="hud-actions">
-      <button class="chip" id="tourBtn" title="Drive to every stop in order (T)">▶ Auto tour</button>
-      <a class="chip" href="classic.html">Plain page</a>
-    </div>
+  <header>
+    <a class="pill" href="#top">Jingxuan Zhou</a>
+    <a class="pill" href="#all">See the plain list</a>
   </header>
+  <nav id="rail" aria-label="Projects"></nav>
 
-  <nav class="dock" id="dock" aria-label="Destinations"></nav>
+  <main id="top">
+    <section class="hero" data-shape="name">
+      <div>
+        <h1><span class="sr">Jingxuan Zhou. </span>I build apps that help people read, listen and figure things out.</h1>
+        <p>I’m a high school senior in Georgia. These letters are about to turn into eight things I made. Push them around, then scroll.</p>
+        <a class="go" href="#ocrflow">Start with OCRFlow</a>
+      </div>
+    </section>
 
-  <div class="telemetry mono" id="telemetry" aria-hidden="true">
-    <div><span>algo</span><b>A* · manhattan</b></div>
-    <div><span>explored</span><b id="tExplored">0</b></div>
-    <div><span>route</span><b id="tRoute">0</b></div>
-    <div><span>detours</span><b id="tDetours">0</b></div>
-    <div><span>plan time</span><b id="tTime">0 ms</b></div>
-    <div><span>fps</span><b id="tFps">60</b></div>
-  </div>
+    <div id="projects"></div>
 
-  <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
-  <p class="hint-bottom mono" id="hintBottom">drag to look around · scroll to zoom · click a glowing tower</p>
+    <section class="all" id="all" data-dim>
+      <h2>All eight, on one page</h2>
+      <p class="lede">Some of the code is private. I’m glad to walk anyone through it.</p>
+      <ul id="list"></ul>
+    </section>
 
-  <!-- ===== panel ===== -->
-  <aside class="panel" id="panel" aria-hidden="true">
-    <button class="panel-close" id="panelClose" aria-label="Close">✕</button>
-    <div class="panel-scroll" id="panelScroll">
-      <p class="mono panel-kicker" id="pKicker"></p>
-      <h2 id="pTitle"></h2>
-      <div class="panel-body" id="pBody"></div>
-      <div class="panel-demo" id="pDemo"></div>
-      <div class="panel-photo" id="pPhoto"></div>
-    </div>
-    <footer class="panel-foot">
-      <button class="btn ghost small" id="prevBtn">← Prev</button>
-      <span class="mono step" id="pStep"></span>
-      <button class="btn primary small" id="nextBtn">Next stop →<i class="countdown" id="countdown"></i></button>
-    </footer>
-  </aside>
-
-  <script type="module" src="app.js"></script>
+    <section class="end" data-shape="galaxy">
+      <div>
+        <h2>Come say hello.</h2>
+        <p>I’d love to hear what you would want built.</p>
+        <p class="links"><a class="go" href="mailto:yb20090311@outlook.com">Email me</a><a class="go line" href="https://github.com/yb311">GitHub</a></p>
+      </div>
+    </section>
+  </main>
+  <noscript><p class="nojs">This page draws itself with JavaScript. The projects are also at <a href="https://github.com/yb311">github.com/yb311</a>.</p></noscript>
+  <script type="module" src="main.js"></script>
 </body>
 </html>

@@ -1,120 +1,115 @@
-// Every stop in the city. Edit text here; the 3D scene reads this list.
-// block: [x, z] grid block (0–13) where the landmark stands.
-// shape: icon floating above the tower. demo: interactive widget mounted in the panel.
+// All the words on the site. Edit here; the page builds itself from this list.
+// shape: which form the character cloud takes (see shapes.js).
+// accent colours text; glow, if given, replaces it inside the cloud.
+// try: the control under the cloud. kind = button | choice | text | date.
+// Refresh `commits` and `last` when you push a lot of new work.
 
-export const STOPS = [
+
+export const PROJECTS = [
   {
-    id: 'home', label: 'Start', block: [6, 6], color: '#39ff9c', height: 16, shape: 'diamond',
-    kicker: 'Hi, I’m',
-    title: 'Jingxuan Zhou',
-    demo: 'terminal',
-    html: `
-      <p class="lead">Student developer · Class of 2027 · Johns Creek, GA · future CS major.</p>
-      <p>I build small tools for real problems. The first one was for my mom. About <b>36,000</b> people have used it since.</p>
-      <div class="stats">
-        <div><b data-count="36000">36,000</b>+<span>people used my chat-to-PDF tool</span></div>
-        <div><b data-count="100000">100,000</b>+<span>PDF pages generated</span></div>
-        <div><b data-count="1000">1,000</b>+<span>daily views on daily-brief.app</span></div>
-        <div><b class="gold">GOLD</b><span>USACO, 10th grade</span></div>
-      </div>
-      <div class="callout">
-        <b>This city is the demo.</b> Click any glowing building and my car plans a route with
-        <b>A*</b>. Roads close at random on the way, and it has to re-plan and detour.
-      </div>`,
+    id: 'ocrflow', name: 'OCRFlow', shape: 'page', bg: '#07423b', ink: '#e9f5ef', accent: '#8ff0d8',
+    title: 'It reads anything on your screen.',
+    text: 'A photo of a page, a scanned PDF, a slide in a video call: OCRFlow turns the picture into text you can search, edit and copy. It is a real Mac app, and everything happens on your own computer, so private documents stay private.',
+    facts: [
+      ['5 releases', 'From 1.0 in April to 1.3 in November 2026, each one free to download.'],
+      ['50 languages', 'One model reads English, Chinese, Japanese and dozens more. Others install in a click.'],
+      ['Show it once', 'Turn one page yourself and OCRFlow repeats it, capturing a whole document for you.'],
+    ],
+    shot: ['shots/ocrflow.webp', 'OCRFlow window: a scanned report on the left, the recognized text and table on the right'], bare: true,
+    links: [['Visit the website', 'https://yb311.github.io/OCRFlow/'], ['Watch the two-minute video', 'https://yb311.github.io/OCRFlow/media/tutorial-en.mp4'], ['Read the code', 'https://github.com/yb311/OCRFlow']],
+    try: { kind: 'button', label: 'Scan it again' },
+    made: 'Mac app', tech: 'Swift', commits: 85, start: 'Apr 2026', last: 'Nov 2026', code: 'https://github.com/yb311/OCRFlow',
   },
   {
-    id: 'chatpdf', label: 'Chat-to-PDF', block: [2, 2], color: '#5ab8ff', height: 20, shape: 'stack',
-    kicker: 'Co-founder & algorithm developer · Gr. 10',
-    title: 'Chat-to-PDF',
-    demo: 'chatpdf',
-    html: `
-      <p class="lead">My mom had printed long chat histories for a meeting with a lawyer. Each one ran down the page as a skinny strip, and she could barely read the dates.</p>
-      <p>So I wrote a program that cuts the screenshot at the gaps between chat bubbles and lays the pieces out in columns, so the text can be much bigger. The pieces <b>overlap slightly</b>, so a line cut off at the bottom of one column is still whole at the top of the next.</p>
-      <p>I released it as a WeChat Mini Program: <b>36,000+ users</b>, <b>100,000+ pages</b>. Then I designed an <b>iOS companion app</b> with a teacher, now submitted for App Store review.</p>
-      <h4>Try the algorithm ↓</h4>`,
-    photo: ['images/chat-to-pdf.jpg', 'A printed chat page laid out in columns'],
+    id: 'daily-brief', name: 'Daily Brief', shape: 'globe', bg: '#b3261e', ink: '#fff3ec', accent: '#ffd166',
+    title: 'The day’s news, in two languages.',
+    text: 'Every day this site gathers reports from news outlets around the world, groups the ones describing the same event, and has AI write a clear version in both English and Chinese. One tap switches between them, and you can listen instead of read.',
+    facts: [
+      ['2 sources, minimum', 'A story is published only when at least two independent outlets report it.'],
+      ['Every 3 hours', 'Short updates go out around the clock, and each one links back to its source.'],
+      ['186 commits', 'My longest-running project: started in February 2026 and still changing every week.'],
+    ],
+    shot: ['shots/daily-brief.webp', 'A Daily Brief article about the Last Supper, with an audio player and an outline'],
+    links: [['Read today’s edition', 'https://daily-brief.app/en']],
+    try: { kind: 'button', label: 'Translate the world' },
+    made: 'Website', tech: 'TypeScript', commits: 186, start: 'Feb 2026', last: 'Dec 2026',
   },
   {
-    id: 'dailybrief', label: 'daily-brief.app', block: [10, 3], color: '#ff5ca8', height: 26, shape: 'ring',
-    kicker: 'Founder & sole developer · Gr. 11–12',
-    title: 'daily-brief.app',
-    demo: 'dailybrief',
-    html: `
-      <p class="lead">A bilingual news site I built on my own. <a href="https://daily-brief.app" target="_blank" rel="noopener">Open it ↗</a></p>
-      <ul>
-        <li>Merges reports from CNN, BBC and other outlets, and keeps only stories <b>covered by 2+ outlets</b> to cut repetition and bias.</li>
-        <li>One tap switches between <b>English and 中文</b>, with text-to-speech in both languages for listening while driving or doing chores.</li>
-        <li>Auto-updating “past 3 hours” briefings, added from reader feedback.</li>
-        <li>Cut server cost from <b>$200 to $120 a month</b> by comparing API providers and reworking the pipeline.</li>
-      </ul>
-      <p class="chips"><span>50+ subscribers</span><span>1,000+ daily views</span></p>
-      <h4>Try it: switch the language, press ▶</h4>`,
+    id: 'personal-newsroom', name: 'Personal Newsroom', shape: 'storm', bg: '#4338b8', ink: '#dedcff', accent: '#ffffff',
+    title: 'Say what you care about. Skip the rest.',
+    text: 'News apps ask you to pick topics, and everyone who picks “Politics” gets the same feed. Here you write a sentence, the way you would say it to a friend. The app finds the stories that match it and tells you only what is new since yesterday.',
+    facts: [
+      ['Grew out of Daily Brief', 'Daily Brief writes one edition for everyone. This one writes an edition for you.'],
+      ['About 550 sources', 'A ready-made list of news feeds to choose from, and it works as a reader with no AI at all.'],
+      ['Yours to keep', 'No account and no server. Your reading history lives on your own Mac.'],
+    ],
+    shot: ['shots/newsroom.webp', 'Personal Newsroom showing a daily brief'], note: 'Shown with sample stories.',
+    links: [['Read the code', 'https://github.com/yb311/personal-newsroom'], ['Download for Mac', 'https://github.com/yb311/personal-newsroom/releases/latest']],
+    try: { kind: 'text', label: 'Type what you care about', value: 'what changed today?' },
+    made: 'Mac app', tech: 'TypeScript', commits: 61, start: 'Sep 2026', last: 'Nov 2026', code: 'https://github.com/yb311/personal-newsroom',
   },
   {
-    id: 'usaco', label: 'USACO Gold', block: [11, 10], color: '#ffcc4d', height: 22, shape: 'trophy',
-    kicker: 'Competitive programming · Gr. 9–10',
-    title: 'USACO → Gold',
-    demo: 'astar',
-    html: `
-      <p class="lead">Two years of algorithms practice, about 3 hours a week. I reached the Gold Division in 10th grade.</p>
-      <p>When I got stuck, piling on more code never helped. Going back and finding a different way through did. That's what the car in this city does too.</p>
-      <h4>What you're watching</h4>
-      <p>The streets form a graph. A* searches it with a Manhattan-distance heuristic. When a road closes, that edge is removed and A* re-plans from the next intersection. The blue pillars are the intersections it explored.</p>`,
+    id: 'unit-converter', name: 'Universal Converter', shape: 'surface', bg: '#ffc82e', ink: '#2b1a00', accent: '#c2240c',
+    title: 'Math that keeps the square root.',
+    text: 'Most calculators turn √2 into 1.41421356. This one keeps the exact answer. Type an equation and it works out what kind of problem you wrote, from factoring to integrals, then solves it. It also converts more than 30 kinds of units.',
+    facts: [
+      ['Solves by itself', 'No menus to hunt through. It recognizes equations, systems, derivatives, limits and matrices.'],
+      ['Inside your browser', 'The whole math engine runs on your device, with nothing to install.'],
+      ['Honest answers', 'If it cannot finish a problem, it says so. It never reports that as “no solution.”'],
+    ],
+    shot: ['shots/unit-formula.webp', 'The calculator solving two equations and showing the steps'],
+    links: [['Try the calculator', 'https://unit-converter-blond-sigma.vercel.app/formula'], ['Convert units', 'https://unit-converter-blond-sigma.vercel.app']],
+    try: { kind: 'choice', label: 'Change the function', options: [['ripple', 'Ripple'], ['waves', 'Waves'], ['saddle', 'Saddle'], ['bell', 'Bell curve']] },
+    made: 'Website', tech: 'JavaScript', commits: 20, start: 'Dec 2025', last: 'Sep 2026',
   },
   {
-    id: 'robotics', label: 'VEX IQ Robotics', block: [3, 10], color: '#a07bff', height: 18, shape: 'knot',
-    kicker: 'Robotics · age 10 → Gr. 11',
-    title: 'VEX IQ Robotics',
-    html: `
-      <p class="lead">I spent weeks building VEX IQ robots and wrote the code that made them move.</p>
-      <p>Getting one to balance kept sending me back for another piece. Then I took a cluttered robot apart and rebuilt it with fewer pieces, and it stood steadier.</p>
-      <p class="chips"><span>China Excellence Award</span><span>Asia-Pacific Excellence</span><span>Teamwork 3rd</span></p>`,
-    photo: ['images/robotics.jpg', 'VEX IQ robot'],
+    id: 'time-elapsed', name: 'Time Elapsed', shape: 'clock', bg: '#f3d9cb', ink: '#4a1c0b', accent: '#c4431a',
+    title: 'How long has it been?',
+    text: 'Pick a moment and watch the time since then add up, second by second. Pick one in the future and it counts down instead. It is the smallest thing here, and it does one job.',
+    facts: [
+      ['Counting now', 'The clock on this page started on December 14, 2025, the day I put the oldest of these projects on GitHub.'],
+      ['Forward or back', 'It works out whether your date is past or future on its own.'],
+    ],
+    shot: ['shots/time-elapsed.webp', 'Time Elapsed counting 366 days'],
+    links: [['Start a clock', 'https://time-elapsed.vercel.app']],
+    try: { kind: 'date', label: 'Count from your own date', value: '2025-12-14' },
+    made: 'Website', tech: 'TypeScript', commits: 5, start: 'Feb 2026', last: 'Sep 2026',
   },
   {
-    id: 'teaching', label: 'Teaching & Service', block: [7, 12], color: '#4dffe1', height: 14, shape: 'cone',
-    kicker: 'Volunteer · Gr. 9–10',
-    title: 'Teaching & Service',
-    html: `
-      <p class="lead">Volunteer teaching assistant for Chinese lessons in Maryland's <b>STARTALK</b> program and at two Atlanta community schools.</p>
-      <p>Also assistant organizer for the <b>Children's Entrepreneur Market</b>: financial-literacy classes and a youth market at City Hall.</p>
-      <p class="chips"><span>President's Volunteer Service Award · Gold</span></p>`,
-    photo: ['images/teaching.jpg', 'Helping in a Chinese class'],
+    id: 'chart-ai', name: 'ChartAI', shape: 'chart', bg: '#ff8fb8', ink: '#4b0425', accent: '#8f0b45', glow: '#ffffff',
+    title: 'Describe a chart and get one.',
+    text: 'Paste some numbers or drop in a spreadsheet, then say what you want to see in plain words. ChartAI uses Google’s Gemini model to draw the chart, and you can keep talking to it until the chart looks right.',
+    facts: [
+      ['This chart is real', 'It shows how many commits each project on this page has. White is Daily Brief, with 186.'],
+      ['Bring your own key', 'To make charts you need a Gemini key, which you can get from Google.'],
+    ],
+    shot: ['shots/chart-ai.webp', 'The ChartAI start page'],
+    links: [['Open ChartAI', 'https://chart-ai-seven.vercel.app']],
+    try: { kind: 'choice', label: 'Redraw it', options: [['bars', 'Bars'], ['line', 'Line'], ['donut', 'Donut']] },
+    made: 'Website', tech: 'TypeScript', commits: 5, start: 'Mar 2026', last: 'Mar 2026',
   },
   {
-    id: 'media', label: 'Media Studio', block: [1, 7], color: '#ff8a3d', height: 15, shape: 'ico',
-    kicker: 'Video editor & creator · Gr. 9–12',
-    title: 'Media Studio',
-    html: `
-      <p class="lead">I've made digital media since elementary school, and that work led me to computer science.</p>
-      <p>I edit videos for two family-run WeChat accounts, <b>Mom in America</b> and <b>5G News</b>, covering world history, life in the U.S., and tech reviews.</p>`,
-    photo: ['images/video.jpg', 'Video editing setup'],
+    id: 'omnivideo', name: 'OmniVideo AI', shape: 'sound', bg: '#1f6fe5', ink: '#e6f0ff', accent: '#c8ff4d',
+    title: 'Ask a recording a question.',
+    text: 'Upload a lecture or a meeting. OmniVideo writes out what was said and who said it, sums it up, and then answers questions about it, so you do not have to scrub through an hour of video to find one sentence.',
+    facts: [
+      ['Who said what', 'The transcript separates the speakers.'],
+      ['Keys stay locked', 'Your AI key is encrypted and never sent back to the page.'],
+    ],
+    links: [],
+    try: { kind: 'button', label: 'Play a sound' },
+    made: 'Web app', tech: 'TypeScript', commits: 16, start: 'Dec 2025', last: 'Jan 2026',
   },
   {
-    id: 'honors', label: 'Honors', block: [12, 6], color: '#ffe08a', height: 30, shape: 'column',
-    kicker: 'On paper',
-    title: 'Honors & Academics',
-    html: `
-      <ul class="honors">
-        <li>USACO Gold Division <em>National · Gr. 10</em></li>
-        <li>President's Volunteer Service Award, Gold <em>National · Gr. 10</em></li>
-        <li>AP Scholar Award <em>National · Gr. 11</em></li>
-        <li>U.S. Senator's Citation of Recognition <em>State · Gr. 9</em></li>
-      </ul>
-      <div class="aps"><div><b>5</b>AP CS Principles</div><div><b>5</b>AP Precalculus</div><div><b>5</b>AP Chinese</div><div><b>…</b>Calc BC · CS A</div></div>
-      <p class="muted">Northview High School · weighted GPA 96.87/100 · Mandarin (native) &amp; English</p>`,
-  },
-  {
-    id: 'contact', label: 'Contact', block: [6, 1], color: '#39ff9c', height: 12, shape: 'sphere',
-    kicker: 'End of the road',
-    title: 'Let’s build something.',
-    html: `
-      <p class="lead">In college I want to learn how people in other fields work, and build tools for the problems they run into.</p>
-      <div class="links">
-        <a class="btn primary" href="mailto:yb20090311@outlook.com">Email me</a>
-        <a class="btn" href="https://github.com/yb311" target="_blank" rel="noopener">GitHub ↗</a>
-        <a class="btn" href="https://daily-brief.app" target="_blank" rel="noopener">daily-brief.app ↗</a>
-        <a class="btn" href="classic.html">Plain page version</a>
-      </div>`,
+    id: 'lumiere', name: 'Lumiere Tour Guide', shape: 'landmark', bg: '#2a1352', ink: '#ffdf9e', accent: '#ff6f91',
+    title: 'Point your camera. Hear the story.',
+    text: 'Take a photo of a landmark and Lumiere names it, looks up its history, and reads you a short, lively tour out loud. It speaks six languages. It is the oldest project on this page.',
+    facts: [
+      ['Under 80 words', 'Each tour is kept short enough to hear while you are still looking at the building.'],
+      ['6 languages', 'English, Chinese, Spanish, Japanese, French and German.'],
+    ],
+    links: [],
+    try: { kind: 'choice', label: 'Travel somewhere', options: [['eiffel', 'Eiffel Tower'], ['pyramid', 'Great Pyramid'], ['pagoda', 'Pagoda']] },
+    made: 'Web app', tech: 'TypeScript', commits: 11, start: 'Dec 2025', last: 'Dec 2025',
   },
 ];
