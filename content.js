@@ -2,7 +2,7 @@
 // shape: which form the character cloud takes (see shapes.js).
 // bg, ink and accent come from each project's own theme, so keep them in step with it.
 // Inside the cloud, dust (if given) replaces ink and glow replaces accent. dot is the mark in the plain list.
-// try: the control under the cloud. kind = button | choice | text | date.
+// try: the control under the cloud. kind = button | choice | text | date. legend, if given, explains the shape.
 // Refresh `commits` and `last` when you push a lot of new work.
 
 
@@ -28,7 +28,7 @@ export const PROJECTS = [
     facts: [
       ['2 sources, minimum', 'A story is published only when at least two independent outlets report it.'],
       ['Every 3 hours', 'Short updates go out around the clock, and each one links back to its source.'],
-      ['186 commits', 'My longest-running project: started in February 2026 and still changing every week.'],
+      ['186 commits', 'My busiest project, with more rounds of work saved to GitHub than any other on this page.'],
     ],
     shot: ['shots/daily-brief.webp', 'A Daily Brief article about the Last Supper, with an audio player and an outline'],
     links: [['Read today’s edition', 'https://daily-brief.app/en']],
@@ -42,7 +42,7 @@ export const PROJECTS = [
     facts: [
       ['Grew out of Daily Brief', 'Daily Brief writes one edition for everyone. This one writes an edition for you.'],
       ['Over 540 sources', 'A ready-made list of news feeds to choose from, and it works as a reader with no AI at all.'],
-      ['Yours to keep', 'No account and no server. Your reading history lives on your own Mac.'],
+      ['Yours to keep', 'No account and no server. Your reading history lives on your own Mac, which needs an Apple chip.'],
     ],
     shot: ['shots/newsroom.webp', 'Personal Newsroom showing a daily brief'], note: 'Shown with sample stories.',
     links: [['Read the code', 'https://github.com/yb311/personal-newsroom'], ['Download for Mac', 'https://github.com/yb311/personal-newsroom/releases/latest']],
@@ -66,7 +66,7 @@ export const PROJECTS = [
   {
     id: 'time-elapsed', name: 'Time Elapsed', shape: 'clock', bg: '#c8ff2e', ink: '#0b0c0d', accent: '#5636e0', glow: '#2600c4',
     title: 'How long has it been?',
-    text: 'Pick a moment and watch the time since then add up, second by second. Pick one in the future and it counts down instead. It is the smallest thing here, and it does one job.',
+    text: 'Pick a moment and watch the time since then add up, second by second. Pick one in the future and it counts down instead. It does one job.',
     facts: [
       ['Counting now', 'The clock on this page started on December 14, 2025, the day I put the oldest of these projects on GitHub.'],
       ['Forward or back', 'It works out whether your date is past or future on its own.'],
@@ -82,13 +82,13 @@ export const PROJECTS = [
     title: 'Describe a chart and get one.',
     text: 'Paste some numbers or drop in a spreadsheet, then say what you want to see in plain words. ChartAI uses Google’s Gemini model to draw it, whether that means a bar chart, a map, a flowchart or a timeline. Then you can keep talking to it until it looks right.',
     facts: [
-      ['This chart is real', 'It shows how many commits each project on this page has. White is Daily Brief, with 186.'],
+      ['More than bar charts', 'It also draws maps, flowcharts, timelines like this one, and tables you can sort.'],
       ['It checks its own work', 'Each chart is drawn out of sight first. If it breaks, the AI gets the error and up to two tries to fix it.'],
       ['Bring your own key', 'To make charts you need a Gemini key, which you can get from Google.'],
     ],
-    shot: ['shots/chart-ai.webp', 'ChartAI with a short conversation on the left and the flowchart it drew on the right'], note: 'The real app, shown with an example request and answer.',
+    shot: ['shots/chart-ai.webp', 'ChartAI with a short conversation on the left and a timeline of the eight projects on the right'], note: 'The real app, shown with an example request and answer.',
     links: [['Open ChartAI', 'https://chart-ai-seven.vercel.app']],
-    try: { kind: 'choice', label: 'Redraw it', options: [['bars', 'Bars'], ['line', 'Line'], ['donut', 'Donut']] },
+    try: { kind: 'choice', label: 'Redraw it', legend: 'How many times I saved work to GitHub, project by project. The white one is Daily Brief, with 186.', options: [['bars', 'Bars'], ['line', 'Line'], ['donut', 'Donut']] },
     made: 'Website', tech: 'TypeScript', commits: 11, start: 'Mar 2026', last: 'Dec 2026',
   },
   {
@@ -103,7 +103,7 @@ export const PROJECTS = [
     shot: ['shots/omnivideo.webp', 'OmniVideo with a video lesson, its summary, and a question answered in the side panel'], note: 'The real app, shown with a sample lesson and example answers.',
     links: [],
     try: { kind: 'button', label: 'Play a sound' },
-    made: 'Web app', tech: 'TypeScript', commits: 24, start: 'Dec 2025', last: 'Dec 2026',
+    made: 'Web app', tech: 'TypeScript', commits: 25, start: 'Dec 2025', last: 'Dec 2026',
   },
   {
     id: 'lumiere', name: 'Lumiere Tour Guide', shape: 'landmark', bg: '#2a1352', ink: '#ffdf9e', accent: '#ff6f91',

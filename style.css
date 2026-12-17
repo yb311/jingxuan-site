@@ -53,7 +53,8 @@ header a { pointer-events: auto; text-decoration: none; font-weight: 700; min-he
 .play input { cursor: text; width: min(330px, 78vw); color-scheme: inherit; }
 .play button:hover, .play button[aria-pressed=true] { background: var(--ink); color: var(--bg); }
 .play label { width: 100%; text-align: center; font-size: 15px; font-weight: 600; }
-.play:has(label) { height: 130px; top: calc(100vh - 130px); }
+.play .legend { width: 100%; text-align: center; text-wrap: balance; font-size: 15px; font-weight: 600; line-height: 1.4; }
+.play:has(label, .legend) { height: 130px; top: calc(100vh - 130px); }
 
 .proof { padding: 4vh var(--gut) 16vh; perspective: 1400px; display: grid; gap: clamp(28px, 5vw, 56px); }
 .proof figure { margin: 0 auto; width: min(1080px, 100%); transform-origin: 50% 100%; will-change: transform; }
@@ -81,7 +82,7 @@ header a { pointer-events: auto; text-decoration: none; font-weight: 700; min-he
   #rail { display: none; }
   .stage { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .play { margin-top: 0; order: -1; position: static; height: 56svh; align-items: flex-end; align-content: flex-end; padding-bottom: 14px; }
-  .play:has(label) { height: 56svh; }
+  .play:has(label, .legend) { height: 56svh; }
   .play button { padding: 0 15px; font-size: 15px; }
   .copy { position: static; height: auto; gap: 16px; padding-bottom: 8vh; }
   .copy .text { font-size: 17px; }

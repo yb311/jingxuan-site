@@ -24,7 +24,7 @@ $('#projects').innerHTML = PROJECTS.map((p) => `
         <p class="text">${esc(p.text)}</p>
         ${p.links.length ? `<p class="links">${p.links.map(link).join('')}</p>` : ''}
       </div>
-      <div class="play" role="group" aria-label="${esc(p.try.label)}">${control(p)}</div>
+      <div class="play" role="group" aria-label="${esc(p.try.label)}">${p.try.legend ? `<p class="legend">${esc(p.try.legend)}</p>` : ''}${control(p)}</div>
     </section>
     <section class="proof" data-dim>
       ${p.shot ? `<figure class="${p.bare ? 'bare' : ''}"><img src="${p.shot[0]}" alt="${esc(p.shot[1])}" width="1600" height="${p.bare ? 1072 : 1000}" loading="lazy">${p.note ? `<figcaption>${esc(p.note)}</figcaption>` : ''}</figure>` : ''}
