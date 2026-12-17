@@ -19,6 +19,7 @@ a, button, input { -webkit-tap-highlight-color: transparent; }
 main, header, nav { position: relative; }
 
 header { position: fixed; z-index: 5; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 16px var(--gut); pointer-events: none; }
+header::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -14px; background: linear-gradient(var(--bg) 62%, transparent); } /* text fades out under the buttons */
 header a { pointer-events: auto; text-decoration: none; font-weight: 700; min-height: 44px; display: inline-flex; align-items: center; }
 .pill { background: color-mix(in srgb, var(--ink) 14%, var(--bg)); padding: 0 18px; border-radius: 99px; font-size: 15px; }
 .pill:hover { background: var(--ink); color: var(--bg); }
@@ -38,8 +39,9 @@ header a { pointer-events: auto; text-decoration: none; font-weight: 700; min-he
 .go:hover { translate: 0 -3px; }
 .go.line { background: none; color: var(--ink); border-color: var(--ink); }
 
-.stage { min-height: 112vh; padding: 0 var(--gut); display: grid; grid-template-columns: minmax(0, 40fr) minmax(0, 60fr); }
-.copy { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 20px; }
+/* Text and shape are pinned together for a moment, then leave together. main.js fits the shape into .play. */
+.stage { min-height: 122vh; padding: 0 var(--gut); display: grid; grid-template-columns: minmax(0, 40fr) minmax(0, 60fr); align-items: start; }
+.copy { position: sticky; top: 0; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 20px; }
 .copy .name { font-weight: 700; font-size: 19px; color: var(--accent); }
 .copy h2 { font-size: clamp(30px, 3.7vw, 54px); }
 .copy .text { max-width: 50ch; font-size: 18px; }
@@ -48,19 +50,18 @@ header a { pointer-events: auto; text-decoration: none; font-weight: 700; min-he
 .links a:not(.go):hover { text-decoration-color: var(--accent); }
 .links .go { margin-right: -10px; }
 
-.play { margin-top: 55vh; position: sticky; top: calc(100vh - 100px); height: 100px; justify-self: center; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; }
+.play { position: sticky; top: 0; height: 100vh; padding-bottom: 28px; display: flex; align-items: center; align-content: flex-end; justify-content: center; flex-wrap: wrap; gap: 8px; }
 .play button, .play input { font: 700 16px/1 Figtree, sans-serif; min-height: 46px; padding: 0 20px; border-radius: 99px; border: 2px solid var(--ink); background: var(--bg); color: var(--ink); cursor: pointer; }
 .play input { cursor: text; width: min(330px, 78vw); color-scheme: inherit; }
 .play button:hover, .play button[aria-pressed=true] { background: var(--ink); color: var(--bg); }
 .play label { width: 100%; text-align: center; font-size: 15px; font-weight: 600; }
 .play .legend { width: 100%; text-align: center; text-wrap: balance; font-size: 15px; font-weight: 600; line-height: 1.4; }
-.play:has(label, .legend) { height: 130px; top: calc(100vh - 130px); }
 
 .proof { padding: 4vh var(--gut) 16vh; perspective: 1400px; display: grid; gap: clamp(28px, 5vw, 56px); }
 .proof figure { margin: 0 auto; width: min(1080px, 100%); transform-origin: 50% 100%; will-change: transform; }
 .proof img { display: block; width: 100%; height: auto; border-radius: clamp(8px, 1.2vw, 16px); box-shadow: 0 40px 80px -20px rgb(0 0 0 / .5); }
 .proof .bare img { box-shadow: none; border-radius: 0; }
-.proof figcaption { font-size: 14px; padding-top: 12px; opacity: .8; text-align: center; }
+.proof figcaption { font-size: 14px; padding-top: 12px; text-align: center; }
 .facts { list-style: none; margin: 0 auto; padding: 0; width: min(1080px, 100%); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 28px clamp(24px, 4vw, 56px); }
 .facts b { display: block; font: 800 clamp(19px, 1.9vw, 25px)/1.2 Unbounded, 'Arial Black', sans-serif; letter-spacing: -.02em; color: var(--accent); margin-bottom: 8px; }
 
@@ -78,6 +79,7 @@ header a { pointer-events: auto; text-decoration: none; font-weight: 700; min-he
 
 .all { padding: 16vh var(--gut) 12vh; }
 .all h2, .end h2 { font-size: clamp(30px, 5vw, 68px); }
+.end h2 { font-size: clamp(30px, 3.6vw, 50px); }
 .lede { margin-top: 14px; font-size: 18px; }
 #list { list-style: none; margin: 40px 0 0; padding: 0; }
 #list li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.7fr) minmax(0, .9fr) minmax(0, 1fr); gap: 6px 28px; align-items: baseline; padding: 20px 0; border-top: 2px solid color-mix(in srgb, var(--ink) 22%, transparent); }
@@ -90,19 +92,40 @@ header a { pointer-events: auto; text-decoration: none; font-weight: 700; min-he
 .end .links { justify-content: center; gap: 14px; } .end .links .go { margin: 0; }
 .nojs { position: relative; background: #fff; color: #111; padding: 20px; }
 
-@media (max-width: 900px) {
-  #rail { display: none; }
+/* no WebGL: the name is set in type and the shape controls step aside */
+.flat .play { display: none; }
+.flat .stage { min-height: 0; grid-template-columns: minmax(0, 1fr); }
+.flat .copy { position: static; min-height: 0; padding: 16vh 0 8vh; }
+.flat .hero .sr { position: static; display: block; width: auto; height: auto; clip-path: none; font-size: clamp(44px, 11vw, 168px); line-height: 1; margin-bottom: .35em; color: transparent; background: linear-gradient(90deg, #8ff0d8, #ff5a4d, #8d84ff, #e07a5f, #c8ff2e, #ffa040, #5aa2ff); background-clip: text; -webkit-background-clip: text; }
+.flat .hero .sr span { display: none; }
+.flat .hero div { max-width: none; }
+.flat .year { min-height: 0; gap: 8vh; padding-bottom: 12vh; }
+
+@media (max-width: 900px) { #rail { display: none; } }
+/* one column; tall() in shapes.js uses the same test */
+@media (max-width: 600px), (max-width: 900px) and (orientation: portrait) {
   .stage { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-  .play { margin-top: 0; order: -1; position: static; height: 56svh; align-items: flex-end; align-content: flex-end; padding-bottom: 14px; }
-  .play:has(label, .legend) { height: 56svh; }
-  .play button { padding: 0 15px; font-size: 15px; }
-  .copy { position: static; height: auto; gap: 16px; padding-bottom: 8vh; }
+  .play { order: -1; position: relative; height: 54svh; padding-bottom: 14px; }
+  .play { gap: 8px 6px; } .play button { padding: 0 12px; font-size: 15px; }
+  .copy { position: static; min-height: 0; gap: 16px; padding: 10px 0 3vh; }
   .copy .text { font-size: 17px; }
-  .proof { padding-bottom: 12vh; }
+  .proof { padding-bottom: 7vh; }
   .year { min-height: 100svh; padding-top: 11vh; }
   .year p { font-size: 17px; }
+  #list li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+@media (max-width: 900px) {
   #days b { font-size: clamp(9px, 2.8vw, 11px); }
   #days .tight { display: none; }
-  #list li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+/* short and wide: a phone on its side, or a very low window */
+@media (max-height: 560px) and (min-width: 601px) {
+  header { padding-block: 8px; }
+  .hero { padding-bottom: 18px; } .hero div { gap: 8px; } .hero h1 { font-size: 21px; } .hero p { font-size: 15px; } .hero .go { min-height: 44px; }
+  .stage { min-height: 100vh; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+  .copy { gap: 9px; padding: 64px 0 16px; }
+  .copy .name { font-size: 16px; } .copy h2, .year h2 { font-size: 24px; } .copy .text, .year p { font-size: 15px; line-height: 1.45; }
+  .play { padding-bottom: 12px; } .play button, .play input { font-size: 14px; min-height: 44px; padding: 0 14px; } .play label, .play .legend { font-size: 13px; }
+  .year { min-height: max(100vh, 560px); padding-top: 64px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, :root { transition: none !important; } }

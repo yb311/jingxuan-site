@@ -7,7 +7,6 @@ import { YEAR } from './year.js';
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
 const link = ([label, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>`;
-const small = () => innerWidth <= 900;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const control = (p) => {
@@ -26,7 +25,7 @@ $('#projects').innerHTML = PROJECTS.map((p) => `
         <p class="text">${esc(p.text)}</p>
         ${p.links.length ? `<p class="links">${p.links.map(link).join('')}</p>` : ''}
       </div>
-      <div class="play" role="group" aria-label="${esc(p.try.label)}">${p.try.legend ? `<p class="legend">${esc(p.try.legend)}</p>` : ''}${control(p)}</div>
+      <div class="play" role="group" aria-label="${esc(p.try.label)}">${p.try.options?.[0][2] ? `<p class="legend">${esc(p.try.options[0][2])}</p>` : ''}${control(p)}</div>
     </section>
     <section class="proof" data-dim>
       ${p.shot ? `<figure class="${p.bare ? 'bare' : ''}"><img src="${p.shot[0]}" alt="${esc(p.shot[1])}" width="1600" height="${p.bare ? 1072 : 1000}" loading="lazy">${p.note ? `<figcaption>${esc(p.note)}</figcaption>` : ''}</figure>` : ''}
@@ -89,14 +88,25 @@ let cloud = null;
 const commits = PROJECTS.map((p) => p.commits).sort((a, b) => b - a);
 shapes.chart.data = commits;
 
-function scene() {
-  const mid = innerHeight * 0.5; let best = null, stage = null;
-  for (const s of parts) {
-    const r = s.getBoundingClientRect();
-    if (r.top <= mid && r.bottom > mid) best = s;
-    if (s.dataset.shape && r.top <= mid) stage = s;
+// Where each shape lives: its frame (the part of the page it belongs to) and the free room inside that frame.
+const stages = $$('main [data-shape]'), low = (el) => el.getBoundingClientRect();
+function room(s) {
+  const r = low(s), play = $('.play', s);
+  if (play) {
+    const f = low(play);
+    return { top: f.top, bottom: f.bottom, box: [f.left, f.top + 70, f.right - (shapes.tall() ? 0 : 24), low(play.firstElementChild).top - 18] };
   }
-  best ||= parts[0]; stage ||= parts[0];
+  const box = [r.left + 20, r.top + 70, r.right - 20, r.bottom];
+  if (s.matches('.hero')) { box[3] = low(s.firstElementChild).top - 24; if (!shapes.tall()) { box[0] += r.width * 0.12; box[2] -= r.width * 0.12; } }
+  if (s.matches('.year')) { box[1] = low(s.firstElementChild).bottom + 10; box[3] = low(s.lastElementChild).top - 10; box[2] -= shapes.tall() ? 0 : 30; }
+  return { top: r.top, bottom: r.bottom, box };
+}
+let current = stages[0];
+const canvas = $('#cloud');
+
+function scene() {
+  const h = innerHeight, mid = h * 0.5;
+  const best = parts.find((s) => { const r = low(s); return r.top <= mid && r.bottom > mid; }) || parts[0];
   const id = best.closest('[data-p]')?.dataset.p, p = PROJECTS.find((q) => q.id === id);
   const key = id || best.className;
   if (key !== scene.key) {
@@ -106,14 +116,32 @@ function scene() {
     $$('#rail a').forEach((a) => a.toggleAttribute('aria-current', a.hash === '#' + id));
   }
   if (!cloud) return;
-  const shape = shapes[stage.dataset.shape];
-  if (cloud.shape !== shape) cloud.setShape(shape);
-  const hero = stage.matches('.hero'), end = stage.matches('.end'), yr = stage.matches('.year'), r = stage.getBoundingClientRect();
-  cloud.offTo = hero ? [0, small() ? 0.32 : 0.28] : end ? [0, 0] : small() ? [0, 0.42 + (r.top < 0 ? -r.top / innerHeight * 2 : 0)] : [0.4, 0.07 + (shape.lift || 0)];
-  cloud.zoomTo = hero ? (small() ? 1.3 : 0.92) : end ? 1.15 : (small() ? (innerWidth < 600 ? 0.94 : 0.6) : 0.7) * (shape.scale || 1);
-  if (yr) { cloud.offTo = [0, 0.02]; cloud.zoomTo = small() ? 0.98 : 0.86; }
-  const dim = 'dim' in best.dataset || (small() && !hero && !end && !yr && r.top < -innerHeight * 0.3);
-  cloud.fadeTo = end ? (small() ? 0.4 : 0.9) : dim ? (best.className === 'all' ? 0 : 0.04) : 1;
+
+  // the shape nearest the middle of the screen is drawn; the current one keeps its place until another is clearly nearer
+  const far = (r) => Math.abs((r.top + r.bottom) / 2 - mid);
+  let at = room(current), next = current;
+  const seen = (r) => r.bottom > 0 && r.top < h, was = seen(at);
+  for (const s of stages) {
+    if (s === current) continue;
+    const r = room(s); if (r.top > h * 0.62 || r.bottom < h * 0.38) continue;
+    if (!was || far(r) + h * 0.06 < far(at)) { at = r; next = s; }
+  }
+  const shape = shapes[next.dataset.shape], end = next.matches('.end'), swap = cloud.shape !== shape;
+  current = next;
+  const [x0, y0, x1, y1] = at.box, [sw, sh] = shape.size || [1, 1], [mx, my] = shape.mid || [0, 0];
+  const px = Math.max(20, Math.min((x1 - x0) / sw, (y1 - y0) / sh)), y = (v) => 1 - v / cloud.h * 2;
+  cloud.zoomTo = end ? 1.15 : px / cloud.m / 0.382;
+  cloud.offTo = end ? [0, y((at.top + at.bottom) / 2)] : [((x0 + x1) / 2 - mx * px) / cloud.w * 2 - 1, y((y0 + y1) / 2 + my * px)];
+  if (swap) {
+    cloud.carry = was && !still ? [cloud.off[0] - cloud.offTo[0], cloud.off[1] - cloud.offTo[1]] : [0, 0];
+    if (!was) { cloud.fade = 0; cloud.zoom = cloud.zoomTo; }
+    cloud.setShape(shape);
+  }
+  const open = next.matches('.hero') || next === stages[1]; // the name may fly freely into the first project
+  cloud.edge = [open ? 9 : y(at.top), next.matches('.hero') ? -9 : y(at.bottom), next.matches('.stage') && !shapes.tall() ? x0 / cloud.w * 2 - 1 : -9];
+  cloud.fadeTo = !seen(at) || best.className === 'all' ? 0 : end && shapes.tall() ? 0.4 : 1;
+  if (!seen(at)) cloud.fade = 0;
+  canvas.style.visibility = seen(at) ? '' : 'hidden'; // a paused canvas keeps its last picture
 }
 
 // ---- screenshots tip up into place as they arrive
@@ -130,13 +158,15 @@ function tilt() {
 const parts = $$('main section');
 let dirty = true;
 addEventListener('scroll', () => { dirty = true; }, { passive: true });
-addEventListener('resize', () => { cloud?.resize(); if (cloud?.shape === shapes.name) cloud.setShape(shapes.name); dirty = true; });
+addEventListener('resize', () => { cloud?.resize(); dirty = true; });
 
 // ---- controls
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button[data-act]'); if (!b) return;
   if (b.dataset.act) $$('button', b.parentElement).forEach((q) => q.setAttribute('aria-pressed', q === b));
-  act(b, b.dataset.act);
+  const says = PROJECTS.find((p) => p.id === b.closest('article').dataset.p).try.options?.find((o) => o[0] === b.dataset.act)?.[2];
+  if (says) $('.legend', b.parentElement).textContent = says;
+  act(b, b.dataset.act); dirty = true;
 });
 document.addEventListener('input', (e) => { if (e.target.matches('input[data-act]')) act(e.target, e.target.value); });
 document.addEventListener('focusin', (e) => { if (e.target.matches('input[type=text]')) e.target.select(); });
@@ -171,9 +201,11 @@ document.addEventListener('pointerleave', () => { if (cloud) cloud.pointer.on = 
 // ---- go
 async function start() {
   await Promise.race([Promise.all([document.fonts.load('800 40px Unbounded', 'JZ09'), document.fonts.load('700 40px Figtree', 'Aa')]), new Promise((r) => setTimeout(r, 2500))]).catch(() => {});
-  try { cloud = createCloud($('#cloud'), { count: small() ? 9000 : 22000, palette: ['#8ff0d8', '#ff5a4d', '#8d84ff', '#e07a5f', '#c8ff2e', '#ffa040', '#5aa2ff', '#ffffff'], still }); } catch (e) { console.error(e); }
+  try { cloud = createCloud(canvas, { count: innerWidth <= 900 ? 9000 : 22000, palette: ['#8ff0d8', '#ff5a4d', '#8d84ff', '#e07a5f', '#c8ff2e', '#ffa040', '#5aa2ff', '#ffffff'], still }); } catch (e) { console.error(e); }
+  if (!cloud) root.classList.add('flat');
   scene.key = null; scene(); tilt();
-  if (cloud) { cloud.off = [...cloud.offTo]; cloud.zoom = cloud.zoomTo; }
+  if (cloud) { cloud.carry = [0, 0]; cloud.fade = cloud.fadeTo; cloud.zoom = cloud.zoomTo; }
+  new ResizeObserver(() => { dirty = true; }).observe(document.body);
   let last = performance.now();
   const loop = (t) => {
     requestAnimationFrame(loop);

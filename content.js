@@ -2,7 +2,8 @@
 // shape: which form the character cloud takes (see shapes.js).
 // bg, ink and accent come from each project's own theme, so keep them in step with it.
 // Inside the cloud, dust (if given) replaces ink and glow replaces accent. dot is the mark in the plain list.
-// try: the control under the cloud. kind = button | choice | text | date. legend, if given, explains the shape.
+// try: the control under the cloud. kind = button | choice | text | date.
+// Each choice is [value, label, explanation]; the explanation is optional and shows above the buttons.
 // Refresh `commits` and `last` when you push a lot of new work.
 
 
@@ -78,7 +79,7 @@ export const PROJECTS = [
     made: 'Website', tech: 'TypeScript', commits: 9, start: 'Feb 2026', last: 'Dec 2026',
   },
   {
-    id: 'chart-ai', name: 'ChartAI', shape: 'chart', bg: '#b45309', ink: '#fef3e2', accent: '#ffe0a3', dust: '#0f172a', glow: '#ffffff',
+    id: 'chart-ai', name: 'ChartAI', shape: 'chart', bg: '#a34a07', ink: '#fef3e2', accent: '#ffe0a3', dust: '#0f172a', glow: '#ffffff',
     title: 'Describe a chart and get one.',
     text: 'Paste some numbers or drop in a spreadsheet, then say what you want to see in plain words. ChartAI uses Google’s Gemini model to draw it, whether that means a bar chart, a map, a flowchart or a timeline. Then you can keep talking to it until it looks right.',
     facts: [
@@ -88,11 +89,15 @@ export const PROJECTS = [
     ],
     shot: ['shots/chart-ai.webp', 'ChartAI with a short conversation on the left and a timeline of the eight projects on the right'], note: 'The real app, shown with an example request and answer.',
     links: [['Open ChartAI', 'https://chart-ai-seven.vercel.app']],
-    try: { kind: 'choice', label: 'Redraw it', legend: 'How many times I saved work to GitHub, project by project. The white one is Daily Brief, with 186.', options: [['bars', 'Bars'], ['line', 'Line'], ['donut', 'Donut']] },
+    try: { kind: 'choice', label: 'Redraw it', options: [
+      ['bars', 'Bars', 'How many times I saved work to GitHub, project by project. The white bar is Daily Brief, with 186.'],
+      ['line', 'Line', 'How many times I saved work to GitHub, from Daily Brief, with 186, down to Time Elapsed, with 9.'],
+      ['donut', 'Donut', 'How I split my saved work on GitHub across eight projects. The white slice is Daily Brief, with 186.'],
+    ] },
     made: 'Website', tech: 'TypeScript', commits: 11, start: 'Mar 2026', last: 'Dec 2026',
   },
   {
-    id: 'omnivideo', name: 'OmniVideo AI', shape: 'sound', bg: '#1f6fe5', ink: '#e6f0ff', accent: '#c8ff4d',
+    id: 'omnivideo', name: 'OmniVideo AI', shape: 'sound', bg: '#1a5fcb', ink: '#e6f0ff', accent: '#c8ff4d',
     title: 'Ask a recording a question.',
     text: 'Upload a lecture or a meeting. OmniVideo writes out what was said and who said it, sums it up, and then answers questions about it, so you do not have to scrub through an hour of video to find one sentence.',
     facts: [

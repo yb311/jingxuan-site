@@ -13,7 +13,7 @@ Plain HTML, CSS and JavaScript with WebGL2. No framework, no build step.
 | `api/year.mjs` | Reads my GitHub activity for the calendar, cached for six hours |
 | `year.js` | A saved copy of that activity, used if the live one fails |
 | `land.js` | World land mask for the globe |
-| `shots/` | Screenshots, 1600 px wide WebP |
+| `shots/` | Screenshots, 1600 px wide WebP, and `share.jpg` for link previews |
 
 Keys `1` to `8` jump to a project. With "reduce motion" on, shapes appear without flying. Without WebGL the page still works as text and screenshots.
 

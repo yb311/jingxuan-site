@@ -12,7 +12,7 @@ const CELLS = 16; // atlas is 16 x 16 characters
 
 const VERT = `#version 300 es
 in vec3 pos; in vec4 look; in vec3 own;
-uniform mat3 rot; uniform vec2 off, asp; uniform float px, zoom, multi, fade;
+uniform mat3 rot; uniform vec2 off, asp; uniform float px, zoom, multi, fade; uniform vec3 edge;
 uniform vec3 ink, accent;
 flat out float g; out vec4 col;
 void main(){
@@ -24,6 +24,9 @@ void main(){
   g = look.x;
   float near = smoothstep(4.9, 2.6, d);
   col = vec4(mix(mix(ink, own, multi), accent, look.z), look.w * mix(.16, 1., near) * fade);
+  float y = gl_Position.y;
+  col.a *= smoothstep(edge.z - .06, edge.z + .02, gl_Position.x);
+  col.a *= (1. - smoothstep(edge.x - .1, edge.x, y)) * smoothstep(edge.y, edge.y + .1, y);
 }`;
 const FRAG = `#version 300 es
 precision mediump float;
@@ -52,7 +55,7 @@ export function createCloud(canvas, { count, palette, still }) {
     rnd: new Float32Array(N).map(Math.random),
     shape: null, time: 0, since: 0,
     yaw: 0, pitch: 0, dragYaw: 0, dragPitch: 0, spin: 0,
-    pointer: { x: 0, y: 0, on: false }, off: [0, 0], offTo: [0, 0], zoom: 1, zoomTo: 1, fade: 1, fadeTo: 1,
+    pointer: { x: 0, y: 0, on: false }, off: [0, 0], offTo: [0, 0], carry: [0, 0], edge: [9, -9, -9], // top, bottom and left limits of the drawing zoom: 1, zoomTo: 1, fade: 1, fadeTo: 1,
   };
   for (let i = 0; i < N; i++) {
     const r = 2.5 + Math.random() * 2, a = Math.random() * 6.283, u = Math.random() * 2 - 1, q = Math.sqrt(1 - u * u);
@@ -71,7 +74,7 @@ export function createCloud(canvas, { count, palette, still }) {
   gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
   gl.linkProgram(prog); gl.useProgram(prog);
   const U = {};
-  for (const n of ['rot', 'off', 'asp', 'px', 'zoom', 'multi', 'fade', 'ink', 'accent']) U[n] = gl.getUniformLocation(prog, n);
+  for (const n of ['rot', 'off', 'asp', 'px', 'zoom', 'multi', 'fade', 'edge', 'ink', 'accent']) U[n] = gl.getUniformLocation(prog, n);
   const attr = (name, size, data, usage) => {
     const b = gl.createBuffer(), at = gl.getAttribLocation(prog, name);
     gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, usage);
@@ -142,7 +145,7 @@ export function createCloud(canvas, { count, palette, still }) {
     const dpr = Math.min(devicePixelRatio || 1, 2), w = canvas.clientWidth, h = canvas.clientHeight;
     canvas.width = w * dpr; canvas.height = h * dpr; gl.viewport(0, 0, canvas.width, canvas.height);
     const m = Math.min(w, h * 1.5); // the unit the shapes are measured in
-    asp = [m / w, m / h]; c.unit = m * dpr / 2;
+    asp = [m / w, m / h]; c.unit = m * dpr / 2; c.w = w; c.h = h; c.m = m;
   };
 
   c.frame = (dt) => {
@@ -172,12 +175,12 @@ export function createCloud(canvas, { count, palette, still }) {
     const e = still ? 1 : 1 - Math.exp(-4 * dt);
     for (let i = 0; i < 3; i++) { now.ink[i] += (to.ink[i] - now.ink[i]) * e; now.accent[i] += (to.accent[i] - now.accent[i]) * e; }
     now.multi += (to.multi - now.multi) * e;
-    c.off[0] += (c.offTo[0] - c.off[0]) * e; c.off[1] += (c.offTo[1] - c.off[1]) * e;
+    for (const k of [0, 1]) { c.carry[k] *= 1 - e; c.off[k] = c.offTo[k] + c.carry[k]; }
     c.zoom += (c.zoomTo - c.zoom) * e; c.fade += (c.fadeTo - c.fade) * Math.min(1, e * 2);
 
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniformMatrix3fv(U.rot, false, rot); gl.uniform2fv(U.off, c.off); gl.uniform2fv(U.asp, asp);
-    gl.uniform1f(U.px, c.unit); gl.uniform1f(U.zoom, c.zoom); gl.uniform1f(U.multi, now.multi); gl.uniform1f(U.fade, c.fade);
+    gl.uniform1f(U.px, c.unit); gl.uniform1f(U.zoom, c.zoom); gl.uniform1f(U.multi, now.multi); gl.uniform1f(U.fade, c.fade); gl.uniform3f(U.edge, c.edge[0], c.edge[1], c.edge[2] - 3 * Math.exp(-c.since * 2.5)); // the left limit closes once a change has settled
     gl.uniform3fv(U.ink, now.ink); gl.uniform3fv(U.accent, now.accent);
     gl.bindBuffer(gl.ARRAY_BUFFER, bPos); gl.bufferSubData(gl.ARRAY_BUFFER, 0, p);
     gl.bindBuffer(gl.ARRAY_BUFFER, bLook); gl.bufferSubData(gl.ARRAY_BUFFER, 0, look);

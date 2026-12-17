@@ -1,11 +1,13 @@
 // What the character cloud turns into for each section.
 // build(c) sets targets once; tick(c, dt) moves them every frame.
+// size is how much room the shape needs, [width, height] in cloud units; mid is where its middle sits.
 // c.t = xyz target per character, c.want = glyph, size, accent (0-1), alpha.
 
 import { GLYPHS, LATIN_N, HAN_AT } from './cloud.js';
 import { LAND } from './land.js';
 
 const { sin, cos, PI, sqrt, abs, floor, random, min, max, exp, hypot } = Math;
+export const tall = () => innerWidth <= 600 || (innerWidth <= 900 && innerHeight > innerWidth); // one column; matches style.css
 const TAU = PI * 2, HAN_N = GLYPHS.length - HAN_AT;
 const latin = (r) => floor(r * LATIN_N), han = (r) => HAN_AT + floor(r * HAN_N);
 const digit = (r) => 52 + floor(r * 10);
@@ -36,10 +38,9 @@ export function textPoints(lines, width, { weight = 800, lead = 1.08, maxSize = 
 
 // ---------------------------------------------------------------- opening: the name
 export const name = {
-  pull: 24,
+  pull: 24, size: [2.15, 0.95],
   build(c) {
-    const narrow = innerWidth <= 900;
-    const pts = textPoints(['JINGXUAN', 'ZHOU'], narrow ? 1.75 : 2.05).sort((a, b) => a[0] - b[0]), used = floor(c.N * 0.86);
+    const pts = textPoints(['JINGXUAN', 'ZHOU'], 2.05).sort((a, b) => a[0] - b[0]), used = floor(c.N * 0.86);
     for (let i = 0; i < c.N; i++) {
       if (i >= used) { dust(c, i); continue; }
       // colour follows c.rnd, so picking by c.rnd runs the palette across the letters
@@ -52,7 +53,7 @@ export const name = {
 
 // ---------------------------------------------------------------- OCRFlow: loose letters scanned into a page
 export const page = {
-  yaw: -0.42, pitch: 0.12, scan: 0,
+  yaw: -0.42, pitch: 0.12, scan: 0, size: [2.1, 1.95], mid: [0.12, 0.02],
   enter() { this.scan = 0; },
   act() { this.scan = 0; },
   build(c) {
@@ -69,7 +70,7 @@ export const page = {
     }
     this.slots = slots; this.home = new Float32Array(c.N * 3);
     for (let i = 0; i < c.N; i++) {
-      const a = random() * TAU, r = 0.35 + random() * 1.2;
+      const a = random() * TAU, r = 0.3 + random() * 0.85;
       this.home.set([cos(a) * r, (random() - 0.5) * 2.1, sin(a) * r * 0.8], i * 3);
     }
   },
@@ -85,7 +86,7 @@ export const page = {
       } else if (i >= n && i < n + 700 && y > -1) { // the scanning beam
         put(c, i, (c.rnd[i] - 0.5) * 1.7, y, 0.06); dress(c, i, any(c.rnd[i]), 0.02, 1, 1);
       } else {
-        const a = c.time * 0.12 * (c.rnd[i] - 0.3), x = home[j], z = home[j + 2], far = i < n ? 1 : 1.5;
+        const a = c.time * 0.12 * (c.rnd[i] - 0.3), x = home[j], z = home[j + 2], far = i < n ? 1 : 1.3;
         put(c, i, (x * cos(a) - z * sin(a)) * far, home[j + 1] * far * 0.9, (x * sin(a) + z * cos(a)) * far - (i < n ? 0 : 0.9));
         dress(c, i, any(c.rnd[i]), 0.026, 0, i < n ? 0.8 : 0.16);
       }
@@ -99,7 +100,7 @@ const isLand = (lon, lat) => { const k = min(89, floor((90 - lat) / 2)) * 180 + 
 const onGlobe = (lon, lat, r) => { const a = lon * PI / 180, b = lat * PI / 180; return [r * cos(b) * sin(a), r * sin(b), r * cos(b) * cos(a)]; };
 const CITIES = [[-84, 34], [-74, 41], [0, 51], [2, 49], [116, 40], [140, 36], [77, 29], [31, 30], [-47, -23], [151, -34], [37, -1], [103, 1]];
 export const globe = {
-  yaw: 1.3, pitch: 0.28, spin: 0.16, zh: false, flip: 9,
+  size: [2.1, 2.1], yaw: 1.3, pitch: 0.28, spin: 0.16, zh: false, flip: 9,
   act() { this.zh = !this.zh; this.flip = 0; },
   build(c) {
     const R = 0.86; this.land = []; this.arcs = [];
@@ -137,13 +138,12 @@ export const globe = {
 
 // ---------------------------------------------------------------- personal-newsroom: a storm of noise, one sentence out
 export const storm = {
-  scale: 0.9, lift: 0.04,
-  pitch: 0.2, text: 'what changed today?', pull: 60, damp: 9,
+  size: [2.3, 2.3], mid: [0, -0.06], pitch: 0.2, text: 'what changed today?', pull: 60, damp: 9,
   act(v) { this.text = v.trim().slice(0, 60) || 'what changed today?'; this.lay(); },
   lay() {
     const words = this.text.split(/\s+/), lines = [''];
     for (const w of words) { const l = lines[lines.length - 1]; if (l && (l + w).length > 15) lines.push(w); else lines[lines.length - 1] = l ? l + ' ' + w : w; }
-    this.pts = textPoints(lines.slice(0, 4), 1.7, { maxSize: 0.2 });
+    this.pts = textPoints(lines, 1.7, { maxSize: min(0.2, 0.8 / lines.length) });
   },
   build(c) {
     this.lay(); this.s = [];
@@ -176,8 +176,7 @@ const SURF = {
   bell: (x, y, t) => exp(-(x * x + y * y) * 3.2) * (0.85 + 0.15 * sin(t * 2)) - 0.25,
 };
 export const surface = {
-  scale: 0.74,
-  pitch: 0.62, yaw: 0.5, spin: 0.12, f: 'ripple', pull: 44,
+  size: [3.25, 2.5], mid: [0, -0.1], pitch: 0.62, yaw: 0.5, spin: 0.12, f: 'ripple', pull: 44,
   act(v) { this.f = v; },
   build(c) { this.side = floor(sqrt(c.N)); },
   tick(c) {
@@ -193,7 +192,7 @@ export const surface = {
 
 // ---------------------------------------------------------------- time-elapsed: a working clock
 export const clock = {
-  scale: 0.84, lift: 0.05,
+  size: [2.45, 2.45],
   from: Date.parse('2025-12-14T07:03:39Z'), yaw: -0.16,
   act(v) { const d = new Date(v + 'T00:00'); if (!isNaN(d)) { this.from = +d; this.last = ''; } },
   build(c) {
@@ -202,6 +201,7 @@ export const clock = {
     this.per = floor(c.N * 0.052);
   },
   tick(c) {
+    const calm = c.since > 1.4; this.pull = calm ? 170 : 30; this.damp = calm ? 17 : 6.5; // digits must settle well within a second
     const s = floor(abs(Date.now() - this.from) / 1000), two = (n) => String(n).padStart(2, '0');
     const days = String(floor(s / 86400)).slice(-5), hms = `${two(floor(s / 3600) % 24)}:${two(floor(s / 60) % 60)}:${two(s % 60)}`;
     const key = days + '|' + hms; if (key === this.last) return;
@@ -213,7 +213,7 @@ export const clock = {
         const w = pts[m % pts.length];
         put(c, i, x0 + w[0] * k, y + w[1] * k, (c.rnd[i] - 0.5) * 0.1);
         dress(c, i, digit(c.rnd[i]), 0.026, accentAll ? 1 : 0, 1);
-        if (changed && !c.still) { c.v[i * 3 + 1] += (random() - 0.2) * 2.4; c.v[i * 3 + 2] += random() * 3; }
+        if (changed && !c.still) { c.v[i * 3 + 1] += (random() - 0.2) * 1.2; c.v[i * 3 + 2] += random() * 2; }
       }
     });
     const [od, oh] = old.split('|');
@@ -232,7 +232,7 @@ export const clock = {
 
 // ---------------------------------------------------------------- chart-ai: real commit counts, three ways
 export const chart = {
-  pitch: 0.2, yaw: -0.4, kind: 'bars', data: [1],
+  size: [2.25, 2.15], pitch: 0.2, yaw: -0.4, kind: 'bars', data: [1],
   act(v, c) { this.kind = v; this.build(c); },
   build(c) {
     const d = this.data, top = max(...d), sum = d.reduce((a, b) => a + b, 0), n = d.length, N = c.N;
@@ -263,8 +263,7 @@ export const chart = {
 
 // ---------------------------------------------------------------- OmniVideo AI: sound you can see
 export const sound = {
-  scale: 0.9,
-  pitch: 0.16, yaw: -0.5, pull: 70, damp: 10, level: new Float32Array(96), analyser: null,
+  size: [2.6, 1.5], pitch: 0.16, yaw: -0.5, pull: 70, damp: 10, level: new Float32Array(96), analyser: null,
   act() {
     const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
     const x = this.audio || (this.audio = new A()); x.resume();
@@ -324,6 +323,8 @@ const LANDMARK = {
 };
 export const landmark = {
   spin: 0.28, pitch: 0.06, which: 'eiffel',
+  get size() { return { eiffel: [1.5, 2.5], pyramid: [2.9, 2], pagoda: [2.1, 2.35] }[this.which]; },
+  get mid() { return [0, { eiffel: 0, pyramid: -0.2, pagoda: 0.08 }[this.which]]; },
   act(v, c) { this.which = v; this.build(c); },
   build(c) {
     const f = LANDMARK[this.which];
@@ -349,7 +350,8 @@ export const galaxy = {
 
 // ---------------------------------------------------------------- a year on GitHub: one tower per day
 export const year = {
-  get yaw() { return innerWidth <= 900 ? -0.8 : -0.2; }, pitch: 0.56, counts: [0], first: 0, hot: -1,
+  get yaw() { return tall() ? -0.8 : -0.2; }, pitch: 0.56,
+  get size() { return tall() ? [2.35, 1.5] : [2.75, 1.05]; }, counts: [0], first: 0, hot: -1,
   set(y) { this.counts = y.counts; this.levels = y.levels; this.first = new Date(y.start + 'T00:00Z').getUTCDay(); this.hot = -1; },
   point(k, c) { if (k === this.hot) return; const old = this.hot; this.hot = k; for (const q of [old, k]) if (q >= 0) this.raise(q, c); },
   build(c) {
