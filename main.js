@@ -57,13 +57,14 @@ function showYear(y) {
   calendar = y; shapes.year.set(y);
   const total = y.counts.reduce((a, b) => a + b, 0), active = y.counts.filter(Boolean).length, first = shapes.year.first;
   y.sum = `${times(total)} on ${active} days in the last year`;
-  let month = '', last = -9;
-  const names = y.counts.map((_, k) => {
-    const m = when(k, { month: 'short' }), col = Math.floor((k + first) / 7) + 1;
-    if (m === month) return ''; month = m;
-    if (col - last < (small() ? 4 : 2)) return ''; last = col;
-    return `<b style="grid-column:${col} / span 3">${m}</b>`;
-  }).join('');
+  const months = []; // a month too short for its name on a narrow screen is marked tight, and hidden there by CSS
+  y.counts.forEach((_, k) => {
+    const name = when(k, { month: 'short' }), col = Math.floor((k + first) / 7) + 1, prev = months.at(-1);
+    if (prev?.name === name) return;
+    if (prev) prev.room = col - prev.col;
+    months.push({ name, col, room: 9 });
+  });
+  const names = months.map((m) => (m.room < 2 ? '' : `<b${m.room < 4 ? ' class="tight"' : ''} style="grid-column:${m.col} / span 3">${m.name}</b>`)).join('');
   const box = $('#days'); box.setAttribute('aria-label', y.sum);
   box.style.setProperty('--weeks', Math.ceil((y.counts.length + first) / 7));
   box.innerHTML = names + y.counts.map((_, k) => `<i data-k="${k}" data-l="${y.levels[k]}" style="grid-area:${(k + first) % 7 + 2} / ${Math.floor((k + first) / 7) + 1}"></i>`).join('');

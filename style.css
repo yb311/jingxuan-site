@@ -69,7 +69,7 @@ header a { pointer-events: auto; text-decoration: none; font-weight: 700; min-he
 .year h2 { font-size: clamp(30px, 3.7vw, 54px); }
 .year p { max-width: 46ch; font-size: 18px; }
 .year figure { margin: 0 auto; width: min(1080px, 100%); display: grid; gap: 14px; }
-.year figcaption { font-weight: 700; font-size: 19px; color: var(--accent); font-variant-numeric: tabular-nums; }
+.year figcaption { font-weight: 700; font-size: 19px; color: var(--accent); font-variant-numeric: tabular-nums; text-wrap: balance; }
 #days { display: grid; grid-template-columns: repeat(var(--weeks), minmax(0, 1fr)); gap: clamp(1px, .3vw, 4px); touch-action: pan-y; }
 #days b { grid-row: 1; font-size: 13px; font-weight: 600; opacity: .75; white-space: nowrap; }
 #days i { aspect-ratio: 1; border-radius: 22%; background: #21262d; }
@@ -101,7 +101,8 @@ header a { pointer-events: auto; text-decoration: none; font-weight: 700; min-he
   .proof { padding-bottom: 12vh; }
   .year { min-height: 100svh; padding-top: 11vh; }
   .year p { font-size: 17px; }
-  #days b { font-size: 11px; }
+  #days b { font-size: clamp(9px, 2.8vw, 11px); }
+  #days .tight { display: none; }
   #list li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, :root { transition: none !important; } }
