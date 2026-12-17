@@ -64,6 +64,18 @@ header a { pointer-events: auto; text-decoration: none; font-weight: 700; min-he
 .facts { list-style: none; margin: 0 auto; padding: 0; width: min(1080px, 100%); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 28px clamp(24px, 4vw, 56px); }
 .facts b { display: block; font: 800 clamp(19px, 1.9vw, 25px)/1.2 Unbounded, 'Arial Black', sans-serif; letter-spacing: -.02em; color: var(--accent); margin-bottom: 8px; }
 
+.year { min-height: 100svh; padding: 12vh var(--gut) 5vh; display: flex; flex-direction: column; justify-content: space-between; }
+.year > div { display: grid; gap: 14px; }
+.year h2 { font-size: clamp(30px, 3.7vw, 54px); }
+.year p { max-width: 46ch; font-size: 18px; }
+.year figure { margin: 0 auto; width: min(1080px, 100%); display: grid; gap: 14px; }
+.year figcaption { font-weight: 700; font-size: 19px; color: var(--accent); font-variant-numeric: tabular-nums; }
+#days { display: grid; grid-template-columns: repeat(var(--weeks), minmax(0, 1fr)); gap: clamp(1px, .3vw, 4px); touch-action: pan-y; }
+#days b { grid-row: 1; font-size: 13px; font-weight: 600; opacity: .75; white-space: nowrap; }
+#days i { aspect-ratio: 1; border-radius: 22%; background: #21262d; }
+#days [data-l="1"] { background: #0e4429; } #days [data-l="2"] { background: #006d32; } #days [data-l="3"] { background: #26a641; } #days [data-l="4"] { background: #39d353; }
+#days .on { outline: 2px solid #fff; outline-offset: 1px; }
+
 .all { padding: 16vh var(--gut) 12vh; }
 .all h2, .end h2 { font-size: clamp(30px, 5vw, 68px); }
 .lede { margin-top: 14px; font-size: 18px; }
@@ -87,6 +99,9 @@ header a { pointer-events: auto; text-decoration: none; font-weight: 700; min-he
   .copy { position: static; height: auto; gap: 16px; padding-bottom: 8vh; }
   .copy .text { font-size: 17px; }
   .proof { padding-bottom: 12vh; }
+  .year { min-height: 100svh; padding-top: 11vh; }
+  .year p { font-size: 17px; }
+  #days b { font-size: 11px; }
   #list li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, :root { transition: none !important; } }

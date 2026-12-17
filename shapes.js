@@ -346,3 +346,29 @@ export const galaxy = {
     }
   },
 };
+
+// ---------------------------------------------------------------- a year on GitHub: one tower per day
+export const year = {
+  get yaw() { return innerWidth <= 900 ? -0.8 : -0.2; }, pitch: 0.56, counts: [0], first: 0, hot: -1,
+  set(y) { this.counts = y.counts; this.levels = y.levels; this.first = new Date(y.start + 'T00:00Z').getUTCDay(); this.hot = -1; },
+  point(k, c) { if (k === this.hot) return; const old = this.hot; this.hot = k; for (const q of [old, k]) if (q >= 0) this.raise(q, c); },
+  build(c) {
+    const d = this.counts, top = max(1, ...d), weeks = Math.ceil((d.length + this.first) / 7), s = this.step = 2.5 / weeks;
+    const area = d.map((v) => (v ? 0.9 + v / top * 9 : 0.22)), all = area.reduce((a, b) => a + b, 0);
+    this.at = []; this.top = top; this.weeks = weeks; let i = 0, sum = 0;
+    d.forEach((v, k) => { sum += area[k]; const end = floor(sum / all * c.N * 0.97); this.at[k] = [i, end]; i = end; this.raise(k, c); });
+    for (; i < c.N; i++) dust(c, i);
+  },
+  raise(k, c) {
+    const v = this.counts[k], s = this.step, n = k + this.first, on = k === this.hot;
+    const h = (v ? 0.05 + sqrt(v / this.top) * 0.42 : 0.004) + (on ? 0.22 : 0), hw = s * 0.4;
+    const x0 = (floor(n / 7) - (this.weeks - 1) / 2) * s, z0 = (n % 7 - 3) * s * 1.35, lit = +this.levels[k] / 4;
+    for (let [i, end] = this.at[k]; i < end; i++) {
+      const r = c.rnd[i], q = r * 7919 % 1, w = r * 104729 % 1, face = v || on ? floor(r * 331 % 1 * 5) : 4, u = q * 2 - 1;
+      let x = u, y = w * h, z = 1;
+      if (face === 1) z = -1; else if (face === 2) { x = 1; z = u; } else if (face === 3) { x = -1; z = u; } else if (face === 4) { y = h; z = w * 2 - 1; }
+      put(c, i, x0 + x * hw, y - 0.25, z0 + z * hw * 1.35);
+      dress(c, i, any(r), on ? 0.026 : v ? 0.019 : 0.015, on ? 1 : lit, on ? 1 : v ? 0.6 + lit * 0.4 : 0.3);
+    }
+  },
+};

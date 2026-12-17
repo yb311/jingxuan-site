@@ -2,10 +2,12 @@
 import { PROJECTS } from './content.js';
 import { createCloud } from './cloud.js';
 import * as shapes from './shapes.js';
+import { YEAR } from './year.js';
 
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
 const link = ([label, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>`;
+const small = () => innerWidth <= 900;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const control = (p) => {
@@ -39,6 +41,7 @@ $('#list').innerHTML = PROJECTS.map((p) => `<li style="--dot:${p.dot || p.bg}">
 
 // ---- colours per section
 const HERO = { bg: '#0d0d12', ink: '#ffffff', accent: '#ffc82e' }, LIST = { bg: '#f6f6f4', ink: '#16161c', accent: '#b3261e' };
+const GREEN = { bg: '#0d1117', ink: '#f0f6fc', accent: '#56d364', dust: '#1a7f37', glow: '#7ee787' };
 const root = document.documentElement, theme = $('meta[name=theme-color]');
 function paint({ bg, ink, accent }) {
   for (const [k, v] of Object.entries({ bg, ink, accent })) root.style.setProperty('--' + k, v);
@@ -46,11 +49,44 @@ function paint({ bg, ink, accent }) {
 }
 paint(HERO);
 
+// ---- a year on GitHub: the plain calendar, kept in step with its towers
+const when = (k, f) => new Date(Date.parse(calendar.start) + k * 864e5).toLocaleDateString('en-US', { timeZone: 'UTC', ...f });
+const times = (n) => `${n} contribution${n === 1 ? '' : 's'}`;
+let calendar;
+function showYear(y) {
+  calendar = y; shapes.year.set(y);
+  const total = y.counts.reduce((a, b) => a + b, 0), active = y.counts.filter(Boolean).length, first = shapes.year.first;
+  y.sum = `${times(total)} on ${active} days in the last year`;
+  let month = '', last = -9;
+  const names = y.counts.map((_, k) => {
+    const m = when(k, { month: 'short' }), col = Math.floor((k + first) / 7) + 1;
+    if (m === month) return ''; month = m;
+    if (col - last < (small() ? 4 : 2)) return ''; last = col;
+    return `<b style="grid-column:${col} / span 3">${m}</b>`;
+  }).join('');
+  const box = $('#days'); box.setAttribute('aria-label', y.sum);
+  box.style.setProperty('--weeks', Math.ceil((y.counts.length + first) / 7));
+  box.innerHTML = names + y.counts.map((_, k) => `<i data-k="${k}" data-l="${y.levels[k]}" style="grid-area:${(k + first) % 7 + 2} / ${Math.floor((k + first) / 7) + 1}"></i>`).join('');
+  $('#day').textContent = y.sum;
+}
+showYear(YEAR);
+function pickDay(k) {
+  $('#days .on')?.classList.remove('on');
+  $('#day').textContent = k < 0 ? calendar.sum : `${when(k, { month: 'long', day: 'numeric', year: 'numeric' })}: ${calendar.counts[k] ? times(calendar.counts[k]) : 'no contributions'}`;
+  if (k >= 0) $(`#days [data-k="${k}"]`).classList.add('on');
+  if (cloud?.shape === shapes.year) shapes.year.point(k, cloud);
+}
+for (const t of ['pointerdown', 'pointermove']) $('#days').addEventListener(t, (e) => { const d = document.elementFromPoint(e.clientX, e.clientY)?.dataset; if (d?.k && !$(`#days .on[data-k="${d.k}"]`)) pickDay(+d.k); });
+$('#days').addEventListener('pointerleave', () => pickDay(-1));
+fetch('/api/year').then((r) => (r.ok ? r.json() : null)).then((y) => {
+  if (!y || y.start + y.counts === YEAR.start + YEAR.counts) return;
+  showYear(y); if (cloud?.shape === shapes.year) shapes.year.build(cloud);
+}).catch(() => {});
+
 // ---- the cloud
 let cloud = null;
 const commits = PROJECTS.map((p) => p.commits).sort((a, b) => b - a);
 shapes.chart.data = commits;
-const small = () => innerWidth <= 900;
 
 function scene() {
   const mid = innerHeight * 0.5; let best = null, stage = null;
@@ -64,17 +100,18 @@ function scene() {
   const key = id || best.className;
   if (key !== scene.key) {
     scene.key = key;
-    const c = p || (best.className === 'all' ? LIST : HERO); paint(c);
-    cloud?.colors(c.dust || c.ink, c.glow || c.accent, !p);
+    const c = p || { all: LIST, year: GREEN }[best.className] || HERO; paint(c);
+    cloud?.colors(c.dust || c.ink, c.glow || c.accent, !p && c !== GREEN);
     $$('#rail a').forEach((a) => a.toggleAttribute('aria-current', a.hash === '#' + id));
   }
   if (!cloud) return;
   const shape = shapes[stage.dataset.shape];
   if (cloud.shape !== shape) cloud.setShape(shape);
-  const hero = stage.matches('.hero'), end = stage.matches('.end'), r = stage.getBoundingClientRect();
+  const hero = stage.matches('.hero'), end = stage.matches('.end'), yr = stage.matches('.year'), r = stage.getBoundingClientRect();
   cloud.offTo = hero ? [0, small() ? 0.32 : 0.28] : end ? [0, 0] : small() ? [0, 0.42 + (r.top < 0 ? -r.top / innerHeight * 2 : 0)] : [0.4, 0.07 + (shape.lift || 0)];
   cloud.zoomTo = hero ? (small() ? 1.3 : 0.92) : end ? 1.15 : (small() ? (innerWidth < 600 ? 0.94 : 0.6) : 0.7) * (shape.scale || 1);
-  const dim = 'dim' in best.dataset || (small() && !hero && !end && r.top < -innerHeight * 0.3);
+  if (yr) { cloud.offTo = [0, 0.02]; cloud.zoomTo = small() ? 0.98 : 0.86; }
+  const dim = 'dim' in best.dataset || (small() && !hero && !end && !yr && r.top < -innerHeight * 0.3);
   cloud.fadeTo = end ? (small() ? 0.4 : 0.9) : dim ? (best.className === 'all' ? 0 : 0.04) : 1;
 }
 
