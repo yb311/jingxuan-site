@@ -75,7 +75,7 @@ function scene() {
   cloud.offTo = hero ? [0, small() ? 0.32 : 0.28] : end ? [0, 0] : small() ? [0, 0.42 + (r.top < 0 ? -r.top / innerHeight * 2 : 0)] : [0.4, 0.07 + (shape.lift || 0)];
   cloud.zoomTo = hero ? (small() ? 1.3 : 0.92) : end ? 1.15 : (small() ? (innerWidth < 600 ? 0.94 : 0.6) : 0.7) * (shape.scale || 1);
   const dim = 'dim' in best.dataset || (small() && !hero && !end && r.top < -innerHeight * 0.3);
-  cloud.fadeTo = end ? (small() ? 0.4 : 0.9) : dim ? (best.className === 'all' ? 0 : 0.13) : 1;
+  cloud.fadeTo = end ? (small() ? 0.4 : 0.9) : dim ? (best.className === 'all' ? 0 : 0.04) : 1;
 }
 
 // ---- screenshots tip up into place as they arrive
