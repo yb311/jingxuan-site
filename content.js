@@ -1,6 +1,7 @@
 // All the words on the site. Edit here; the page builds itself from this list.
 // shape: which form the character cloud takes (see shapes.js).
-// accent colours text; glow, if given, replaces it inside the cloud.
+// bg, ink and accent come from each project's own theme, so keep them in step with it.
+// Inside the cloud, dust (if given) replaces ink and glow replaces accent. dot is the mark in the plain list.
 // try: the control under the cloud. kind = button | choice | text | date.
 // Refresh `commits` and `last` when you push a lot of new work.
 
@@ -49,7 +50,7 @@ export const PROJECTS = [
     made: 'Mac app', tech: 'TypeScript', commits: 72, start: 'Sep 2026', last: 'Dec 2026', code: 'https://github.com/yb311/personal-newsroom',
   },
   {
-    id: 'unit-converter', name: 'Universal Converter', shape: 'surface', bg: '#ffc82e', ink: '#2b1a00', accent: '#c2240c',
+    id: 'unit-converter', name: 'Universal Converter', shape: 'surface', bg: '#f3efe9', ink: '#1a1a1f', accent: '#ae4e35', dust: '#9c3216', glow: '#1a1a1f', dot: '#c55a3e',
     title: 'Math that keeps the square root.',
     text: 'Most calculators turn √2 into 1.41421356. This one keeps the exact answer. Type an equation and it works out what kind of problem you wrote, from factoring to integrals, then solves it. It also converts more than 30 kinds of units.',
     facts: [
@@ -63,7 +64,7 @@ export const PROJECTS = [
     made: 'Website', tech: 'JavaScript', commits: 25, start: 'Dec 2025', last: 'Dec 2026',
   },
   {
-    id: 'time-elapsed', name: 'Time Elapsed', shape: 'clock', bg: '#f3d9cb', ink: '#4a1c0b', accent: '#c4431a',
+    id: 'time-elapsed', name: 'Time Elapsed', shape: 'clock', bg: '#c8ff2e', ink: '#0b0c0d', accent: '#5636e0', glow: '#2600c4',
     title: 'How long has it been?',
     text: 'Pick a moment and watch the time since then add up, second by second. Pick one in the future and it counts down instead. It is the smallest thing here, and it does one job.',
     facts: [
@@ -77,7 +78,7 @@ export const PROJECTS = [
     made: 'Website', tech: 'TypeScript', commits: 9, start: 'Feb 2026', last: 'Dec 2026',
   },
   {
-    id: 'chart-ai', name: 'ChartAI', shape: 'chart', bg: '#ff8fb8', ink: '#4b0425', accent: '#8f0b45', glow: '#ffffff',
+    id: 'chart-ai', name: 'ChartAI', shape: 'chart', bg: '#b45309', ink: '#fef3e2', accent: '#ffe0a3', dust: '#0f172a', glow: '#ffffff',
     title: 'Describe a chart and get one.',
     text: 'Paste some numbers or drop in a spreadsheet, then say what you want to see in plain words. ChartAI uses Google’s Gemini model to draw it, whether that means a bar chart, a map, a flowchart or a timeline. Then you can keep talking to it until it looks right.',
     facts: [

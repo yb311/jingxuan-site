@@ -32,7 +32,7 @@ $('#projects').innerHTML = PROJECTS.map((p) => `
     </section>
   </article>`).join('');
 $('#rail').innerHTML = PROJECTS.map((p) => `<a href="#${p.id}"><span>${esc(p.name)}</span><i></i></a>`).join('');
-$('#list').innerHTML = PROJECTS.map((p) => `<li style="--dot:${p.bg === '#0d0d12' ? p.accent : p.bg}">
+$('#list').innerHTML = PROJECTS.map((p) => `<li style="--dot:${p.dot || p.bg}">
   <b><a href="#${p.id}">${esc(p.name)}</a></b><span>${esc(p.title)}</span>
   <span>${p.made}, ${p.tech}<br>${p.start === p.last ? p.start : `${p.start} to ${p.last}`}</span>
   <span class="links">${p.links[0] ? link(p.links.find((l) => l[1] !== p.code)) : ''}${p.code ? link(['Code', p.code]) : ''}${!p.links.length ? 'No public demo' : ''}</span></li>`).join('');
@@ -65,7 +65,7 @@ function scene() {
   if (key !== scene.key) {
     scene.key = key;
     const c = p || (best.className === 'all' ? LIST : HERO); paint(c);
-    cloud?.colors(c.ink, c.glow || c.accent, !p);
+    cloud?.colors(c.dust || c.ink, c.glow || c.accent, !p);
     $$('#rail a').forEach((a) => a.toggleAttribute('aria-current', a.hash === '#' + id));
   }
   if (!cloud) return;
@@ -133,7 +133,7 @@ document.addEventListener('pointerleave', () => { if (cloud) cloud.pointer.on = 
 // ---- go
 async function start() {
   await Promise.race([Promise.all([document.fonts.load('800 40px Unbounded', 'JZ09'), document.fonts.load('700 40px Figtree', 'Aa')]), new Promise((r) => setTimeout(r, 2500))]).catch(() => {});
-  try { cloud = createCloud($('#cloud'), { count: small() ? 9000 : 22000, palette: ['#8ff0d8', '#ff5a4d', '#8d84ff', '#ffc82e', '#ff9a6b', '#ff8fb8', '#5aa2ff', '#ffffff'], still }); } catch (e) { console.error(e); }
+  try { cloud = createCloud($('#cloud'), { count: small() ? 9000 : 22000, palette: ['#8ff0d8', '#ff5a4d', '#8d84ff', '#e07a5f', '#c8ff2e', '#ffa040', '#5aa2ff', '#ffffff'], still }); } catch (e) { console.error(e); }
   scene.key = null; scene(); tilt();
   if (cloud) { cloud.off = [...cloud.offTo]; cloud.zoom = cloud.zoomTo; }
   let last = performance.now();
